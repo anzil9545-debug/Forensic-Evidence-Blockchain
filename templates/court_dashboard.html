@@ -5,7 +5,7 @@
     {% load static %}
     <title>Court Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
     <style>
         body { background:#0b1120; color:white; font-family:Arial; padding:30px; }
         .container { max-width:1000px; margin:auto; }
@@ -29,13 +29,13 @@
 
     <h3>My Evidence Requests</h3>
 
-    <p>
-        <a href="{% url 'request_evidence' %}">Request Evidence</a> |
-        <a href="{% url 'approved_evidence' %}">Approved Evidence</a> |
-        <a href="{% url 'court_report' %}">Print Report</a> |
-        <a href="{% url 'ai_insights' %}">AI Case Insights</a> |
-        <a href="{% url 'logout' %}">Logout</a>
-    </p>
+    <div class="action-grid">
+        <a class="btn" href="{% url 'request_evidence' %}">Request Evidence</a>
+        <a class="btn" href="{% url 'approved_evidence' %}">Approved Evidence</a>
+        <a class="btn" href="{% url 'court_report' %}">Print Report</a>
+        <a class="btn" href="{% url 'ai_insights' %}">AI Case Insights</a>
+        <a class="btn" href="{% url 'logout' %}">Logout</a>
+    </div>
 
     {% for item in court_requests %}
     <div class="card" style="margin-top:15px">

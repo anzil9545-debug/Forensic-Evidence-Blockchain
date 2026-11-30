@@ -1,0 +1,131 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2610 >>
+stream
+0.035 0.105 0.19 rg 0 748 595 94 re f
+0.12 0.72 0.86 rg 52 735 70 3 re f
+BT /F2 23 Tf 1.000 1.000 1.000 rg 1 0 0 1 52 800 Tm (Sign in and request an account) Tj ET
+BT /F1 10 Tf 0.780 0.870 0.940 rg 1 0 0 1 52 778 Tm (Forensic Evidence - plain-language guide) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 714 Tm (OPEN THE APP) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 697 Tm (Start run_project.bat in the project folder. Keep its window open.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 683 Tm (Open http://127.0.0.1:8000/ in your browser.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 661 Tm (LOGIN PAGES) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 644 Tm (Police, Staff, and Court: http://127.0.0.1:8000/login/) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 630 Tm (Admin: http://127.0.0.1:8000/system-admin/login/) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 616 Tm (The Admin page is separate and always asks for the Admin password.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 594 Tm (REGISTER LINKS) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 577 Tm (Court, Police, and Staff registration links are together on the User Login page.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 563 Tm (Home department buttons say Login; registration options are not repeated on every card.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 549 Tm (After you send a request, wait for an Admin to approve it before signing in.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 527 Tm (WHAT TO ENTER) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 510 Tm (Name, email, phone, username, and a password of at least 8 characters.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 496 Tm (Court and Staff also enter an organization. Police select a police station.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 482 Tm (Your chosen password is saved securely. Admin cannot see it.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 460 Tm (IF YOU NEED THE PASSWORD RESET) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 443 Tm (In PowerShell in the project folder run:) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 429 Tm (.\\venv\\Scripts\\python.exe manage.py changepassword demo_admin_2026) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 415 Tm (Replace demo_admin_2026 with the account username you need.) Tj ET
+0.78 0.83 0.88 RG 52 47 m 543 47 l S
+BT /F1 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 52 30 Tm (Forensic Evidence - Simple User Guide) Tj ET
+BT /F2 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 500 30 Tm (1 / 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2682 >>
+stream
+0.035 0.105 0.19 rg 0 748 595 94 re f
+0.12 0.72 0.86 rg 52 735 70 3 re f
+BT /F2 23 Tf 1.000 1.000 1.000 rg 1 0 0 1 52 800 Tm (How the account approval works) Tj ET
+BT /F1 10 Tf 0.780 0.870 0.940 rg 1 0 0 1 52 778 Tm (Forensic Evidence - plain-language guide) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 714 Tm (1. APPLICANT SENDS DETAILS) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 697 Tm (The app creates an inactive account and a Pending request.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 683 Tm (Pending accounts cannot sign in. The website does not send an email or SMS code.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 661 Tm (2. ADMIN REVIEWS THE REQUEST) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 644 Tm (Sign in at /system-admin/login/ and open Review Registrations.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 630 Tm (Admin sees full name, username, requested role, email, phone, organization or) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 616 Tm (police station, date, and status. Passwords are never shown.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 594 Tm (3. ADMIN MAKES A DECISION) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 577 Tm (Approve activates the account for its requested role \(not the Admin dashboard\).) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 563 Tm (Reject keeps the account inactive. Admin can see who reviewed each request.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 541 Tm (4. APPLICANT SIGNS IN) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 524 Tm (After approval use /login/ for Police, Staff, or Court.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 510 Tm (Admin accounts use the separate /system-admin/login/ page.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 488 Tm (ADMIN DASHBOARD) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 471 Tm (The dashboard shows the number of pending requests and a Review Registrations button.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 457 Tm (Staff created directly by Admin can continue to be added from Add Staff.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 435 Tm (LOCAL DEMO ACCOUNTS) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 418 Tm (The project has demo_admin_2026, demo_police_2026, demo_staff_2026, and) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 404 Tm (demo_court_2026 usernames. Their passwords are randomly generated during setup.) Tj ET
+0.78 0.83 0.88 RG 52 47 m 543 47 l S
+BT /F1 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 52 30 Tm (Forensic Evidence - Simple User Guide) Tj ET
+BT /F2 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 500 30 Tm (2 / 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2311 >>
+stream
+0.035 0.105 0.19 rg 0 748 595 94 re f
+0.12 0.72 0.86 rg 52 735 70 3 re f
+BT /F2 23 Tf 1.000 1.000 1.000 rg 1 0 0 1 52 800 Tm (Using the main system forms) Tj ET
+BT /F1 10 Tf 0.780 0.870 0.940 rg 1 0 0 1 52 778 Tm (Forensic Evidence - plain-language guide) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 714 Tm (POLICE - CASE) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 697 Tm (Crime number is the case identifier and must be unique.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 683 Tm (Title is a short name; description is case details; location is where it happened.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 661 Tm (POLICE OR ASSIGNED STAFF - EVIDENCE) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 644 Tm (Enter the evidence name and a clear description. Choose the file to upload.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 630 Tm (The app calculates a SHA-256 file fingerprint and adds a linked record.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 608 Tm (COURT - REQUEST EVIDENCE) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 591 Tm (Choose an evidence item and write why it is needed. Press Submit Request.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 577 Tm (The request stays Pending until Admin approves or rejects it.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 555 Tm (COURT DASHBOARD BUTTONS) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 538 Tm (Request Evidence, Approved Evidence, Print Report, AI Case Insights, and Logout) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 524 Tm (are displayed as clear buttons.) Tj ET
+BT /F2 10 Tf 0.020 0.480 0.640 rg 1 0 0 1 52 502 Tm (IMPORTANT LIMIT) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 485 Tm (This is a local Django app with a local database, not a public blockchain.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 471 Tm (A matching hash can help detect file changes; it cannot prove the evidence is genuine.) Tj ET
+BT /F1 9.5 Tf 0.160 0.210 0.270 rg 1 0 0 1 52 457 Tm (All 22 automated tests passed and the Django system check is clear.) Tj ET
+0.78 0.83 0.88 RG 52 47 m 543 47 l S
+BT /F1 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 52 30 Tm (Forensic Evidence - Simple User Guide) Tj ET
+BT /F2 8 Tf 0.350 0.420 0.500 rg 1 0 0 1 500 30 Tm (3 / 3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000203 00000 n 
+0000000278 00000 n 
+0000000414 00000 n 
+0000003075 00000 n 
+0000003211 00000 n 
+0000005944 00000 n 
+0000006081 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+8444
+%%EOF

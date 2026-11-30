@@ -152,6 +152,15 @@ body p:has(> a) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px
 .ai-result-text { min-height: 120px; white-space: pre-wrap; line-height: 1.75; color: #e2e8f0; }
 .ai-badge { border: 1px solid rgba(251, 191, 36, .35); background: rgba(180, 83, 9, .18); color: #fde68a; padding: 7px 10px; border-radius: 999px; font-size: .85rem; }
 .ai-footnote { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); }
+.auth-card { width: min(520px, calc(100% - 32px)); margin: 32px auto; padding: 30px; }
+.auth-card h1 { margin-bottom: 10px; color: var(--accent); }
+.auth-intro, .auth-card > p { margin: 8px 0 18px; color: var(--muted); line-height: 1.6; }
+.auth-card form { margin-top: 18px; }
+.auth-card button { width: 100%; margin-top: 12px; }
+.auth-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.registration-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.registration-links .btn { width: 100%; padding-inline: 8px; text-align: center; }
+.success-message { color: #bbf7d0 !important; }
 body[style] {
     background:
         radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.12), transparent 26rem),
@@ -189,4 +198,6 @@ th { color: var(--accent); }
     .page-shell { width: min(100% - 20px, 1100px); }
     .topbar { align-items: flex-start; flex-direction: column; }
     table { display: block; overflow-x: auto; white-space: nowrap; }
+    .auth-card { padding: 22px; }
+    .registration-links { grid-template-columns: 1fr; }
 }

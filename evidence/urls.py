@@ -5,8 +5,10 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('login/', views.user_login, name='login'),
+    path('system-admin/login/', views.admin_login, name='admin_login'),
     path('register/court/', views.register_court, name='register_court'),
     path('register/police/', views.register_police, name='register_police'),
+    path('register/staff/', views.register_staff, name='register_staff'),
     path('logout/', views.user_logout, name='logout'),
     path('ai-insights/', views.ai_insights, name='ai_insights'),
 
@@ -34,6 +36,8 @@ urlpatterns = [
 
 
     path('system-admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('system-admin/registrations/', views.manage_registrations, name='manage_registrations'),
+    path('system-admin/review-registration/<int:request_id>/', views.review_registration, name='review_registration'),
     path('system-admin/staff/', views.manage_staff, name='manage_staff'),
     path('system-admin/police/', views.manage_police, name='manage_police'),
     path('system-admin/toggle-police/<int:profile_id>/', views.toggle_police, name='toggle_police'),

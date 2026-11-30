@@ -11,10 +11,12 @@ from django.urls import reverse
 from .ai import LocalAIUnavailable, generate_local_text
 from .models import (
     BlockchainBlock,
+    CourtRequest,
     Crime,
     Evidence,
     EvidenceCustody,
     PoliceStation,
+    RegistrationRequest,
     StaffAssignment,
     UserProfile,
 )
@@ -29,19 +31,60 @@ class PublicRegistrationTests(TestCase):
             contact_number='1234567890'
         )
 
-    def test_court_can_register(self):
+    def test_court_registration_waits_for_admin_approval_and_can_be_approved(self):
         response = self.client.post(reverse('register_court'), {
+            'full_name': 'Court Example',
+            'email': 'court@example.test',
+            'phone': '1234567890',
+            'organization': 'Example Court',
             'username': 'court_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
         })
 
-        self.assertRedirects(response, reverse('court_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'waiting for administrator approval')
         user = User.objects.get(username='court_user')
-        self.assertEqual(UserProfile.objects.get(user=user).role, 'court')
+        profile = UserProfile.objects.get(user=user)
+        registration = RegistrationRequest.objects.get(user=user)
+        self.assertEqual(profile.role, 'court')
+        self.assertFalse(user.is_active)
+        self.assertTrue(user.check_password('secure-pass-123'))
+        self.assertEqual(registration.organization, 'Example Court')
+        self.assertEqual(registration.status, 'pending')
+
+        login_response = self.client.post(reverse('login'), {
+            'username': 'court_user',
+            'password': 'secure-pass-123',
+        })
+        self.assertContains(login_response, 'waiting for administrator approval')
+
+        admin = User.objects.create_superuser(
+            username='registration_admin',
+            password='secure-pass-123',
+            email='admin@example.test',
+        )
+        self.client.force_login(admin)
+        self.client.post(reverse('review_registration', args=[registration.id]), {
+            'status': 'approved',
+        })
+        user.refresh_from_db()
+        registration.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertEqual(registration.status, 'approved')
+
+        self.client.logout()
+        login_response = self.client.post(reverse('login'), {
+            'username': 'court_user',
+            'password': 'secure-pass-123',
+        })
+        self.assertRedirects(login_response, reverse('court_dashboard'))
 
     def test_police_registration_requires_station(self):
         response = self.client.post(reverse('register_police'), {
+            'full_name': 'Police Example',
+            'email': 'police@example.test',
+            'phone': '1234567890',
             'username': 'police_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
@@ -52,19 +95,121 @@ class PublicRegistrationTests(TestCase):
         self.assertContains(response, 'Please select a police station')
         self.assertFalse(User.objects.filter(username='police_user').exists())
 
-    def test_police_can_register_for_station(self):
+    def test_police_registration_waits_for_admin_approval(self):
         response = self.client.post(reverse('register_police'), {
+            'full_name': 'Police Example',
+            'email': 'police@example.test',
+            'phone': '1234567890',
             'username': 'police_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
             'police_station': str(self.station.id),
         })
 
-        self.assertRedirects(response, reverse('police_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'waiting for administrator approval')
         user = User.objects.get(username='police_user')
         profile = UserProfile.objects.get(user=user)
+        registration = RegistrationRequest.objects.get(user=user)
         self.assertEqual(profile.role, 'police')
         self.assertEqual(profile.police_station, self.station)
+        self.assertFalse(user.is_active)
+        self.assertEqual(registration.status, 'pending')
+
+        admin = User.objects.create_superuser(
+            username='police_approval_admin',
+            password='secure-pass-123',
+            email='admin@example.test',
+        )
+        self.client.force_login(admin)
+        queue = self.client.get(reverse('manage_registrations'))
+        self.assertContains(queue, 'Nadapuram Police Station')
+        self.client.post(reverse('review_registration', args=[registration.id]), {
+            'status': 'approved',
+        })
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+
+        self.client.logout()
+        login_response = self.client.post(reverse('login'), {
+            'username': 'police_user',
+            'password': 'secure-pass-123',
+        })
+        self.assertRedirects(login_response, reverse('police_dashboard'))
+
+    def test_staff_registration_is_visible_to_admin_without_password(self):
+        response = self.client.post(reverse('register_staff'), {
+            'full_name': 'Staff Example',
+            'email': 'staff@example.test',
+            'phone': '1234567890',
+            'organization': 'Forensic Lab',
+            'username': 'staff_user',
+            'password': 'secure-pass-123',
+            'confirm_password': 'secure-pass-123',
+        })
+        self.assertEqual(response.status_code, 200)
+
+        user = User.objects.get(username='staff_user')
+        registration = RegistrationRequest.objects.get(user=user)
+        self.assertFalse(user.is_active)
+        self.assertEqual(registration.role, 'staff')
+
+        admin = User.objects.create_superuser(
+            username='review_admin',
+            password='secure-pass-123',
+            email='admin@example.test',
+        )
+        self.client.force_login(admin)
+        queue = self.client.get(reverse('manage_registrations'))
+        self.assertContains(queue, 'Staff Example')
+        self.assertContains(queue, 'staff@example.test')
+        self.assertContains(queue, 'Forensic Lab')
+        self.assertNotContains(queue, user.password)
+
+        self.client.post(reverse('review_registration', args=[registration.id]), {
+            'status': 'approved',
+        })
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.client.logout()
+        login_response = self.client.post(reverse('login'), {
+            'username': 'staff_user',
+            'password': 'secure-pass-123',
+        })
+        self.assertRedirects(login_response, reverse('staff_dashboard'))
+
+    def test_rejected_registration_cannot_log_in(self):
+        self.client.post(reverse('register_court'), {
+            'full_name': 'Rejected Applicant',
+            'email': 'rejected@example.test',
+            'phone': '1234567890',
+            'organization': 'Example Court',
+            'username': 'rejected_court',
+            'password': 'secure-pass-123',
+            'confirm_password': 'secure-pass-123',
+        })
+        user = User.objects.get(username='rejected_court')
+        registration = RegistrationRequest.objects.get(user=user)
+        admin = User.objects.create_superuser(
+            username='rejecting_admin',
+            password='secure-pass-123',
+            email='admin@example.test',
+        )
+        self.client.force_login(admin)
+        response = self.client.post(
+            reverse('review_registration', args=[registration.id]),
+            {'status': 'rejected'},
+        )
+        self.assertRedirects(response, reverse('manage_registrations'))
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
+
+        self.client.logout()
+        response = self.client.post(reverse('login'), {
+            'username': 'rejected_court',
+            'password': 'secure-pass-123',
+        })
+        self.assertContains(response, 'registration was not approved')
 
 
 class HomePagePresentationTests(TestCase):
@@ -100,9 +245,25 @@ class HomePagePresentationTests(TestCase):
         self.assertNotContains(response, 'Modules')
         self.assertContains(response, 'class="hover-wave" aria-label="Choose Your Department"')
         self.assertContains(response, '<span class="wave-word">Department</span>')
-        for action in ('Open Admin</a>', 'Register Court</a>', 'Open Staff Login</a>', 'Register Police</a>'):
-            with self.subTest(action=action):
-                self.assertContains(response, action)
+        self.assertContains(response, 'href="/login/">Login</a>', count=4)
+        self.assertContains(response, 'href="/system-admin/login/">Login</a>')
+        self.assertContains(response, 'Admin Login</a>')
+        self.assertNotContains(response, 'Register Court')
+        self.assertNotContains(response, 'Register Police')
+
+    def test_user_login_page_has_all_registration_links_in_one_place(self):
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, reverse('register_court'))
+        self.assertContains(response, reverse('register_police'))
+        self.assertContains(response, reverse('register_staff'))
+
+    def test_registration_pages_do_not_show_back_to_login_links(self):
+        for route_name in ('register_court', 'register_police', 'register_staff'):
+            with self.subTest(route=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, 'Back to Login')
+                self.assertNotContains(response, f'href="{reverse("login")}"')
 
 
 class EvidenceWorkflowTests(TestCase):
@@ -332,8 +493,24 @@ class RolePageTests(TestCase):
             ('court_report', []),
             ('ai_insights', []),
         ])
+        self.client.force_login(self.court)
+        court_dashboard = self.client.get(reverse('court_dashboard'))
+        for route_name, label in (
+            ('request_evidence', 'Request Evidence'),
+            ('approved_evidence', 'Approved Evidence'),
+            ('court_report', 'Print Report'),
+            ('ai_insights', 'AI Case Insights'),
+            ('logout', 'Logout'),
+        ):
+            with self.subTest(court_action=label):
+                self.assertContains(
+                    court_dashboard,
+                    f'class="btn" href="{reverse(route_name)}">{label}</a>'
+                )
+        self.assertNotContains(court_dashboard, ' | ')
         self.assert_pages_load('role_admin', [
             ('admin_dashboard', []),
+            ('manage_registrations', []),
             ('manage_staff', []),
             ('manage_police', []),
             ('manage_stations', []),
@@ -341,18 +518,92 @@ class RolePageTests(TestCase):
             ('manage_court_requests', []),
             ('ai_insights', []),
         ])
+        self.assertContains(
+            self.client.get(reverse('manage_staff')),
+            'role_staff'
+        )
+        self.assertContains(
+            self.client.get(reverse('manage_police')),
+            'role_police'
+        )
 
     def test_anonymous_protected_pages_return_to_project_login(self):
         response = self.client.get(reverse('police_dashboard'))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse('login')))
 
-    def test_superuser_login_opens_project_admin_module(self):
+    def test_superuser_must_use_the_separate_admin_login(self):
         response = self.client.post(reverse('login'), {
             'username': 'role_admin',
             'password': 'secure-pass-123',
         })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Administrators must use the separate Admin Login page')
+        self.assertRedirects(
+            self.client.get(reverse('admin_dashboard')),
+            f"{reverse('admin_login')}?next={reverse('admin_dashboard')}"
+        )
+
+    def test_admin_has_separate_password_login_and_only_admins_can_use_it(self):
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertRedirects(
+            dashboard,
+            f"{reverse('admin_login')}?next={reverse('admin_dashboard')}"
+        )
+
+        page = self.client.get(reverse('admin_login'))
+        self.assertContains(page, 'Administrator username')
+        self.assertContains(page, 'type="password"')
+
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'role_court',
+            'password': 'secure-pass-123',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Invalid administrator username or password')
+
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'role_admin',
+            'password': 'secure-pass-123',
+        })
         self.assertRedirects(response, reverse('admin_dashboard'))
+        self.assertEqual(self.client.get(reverse('admin_dashboard')).status_code, 200)
+
+    def test_court_can_login_request_evidence_and_view_admin_approval(self):
+        response = self.client.post(reverse('login'), {
+            'username': 'role_court',
+            'password': 'secure-pass-123',
+        })
+        self.assertRedirects(response, reverse('court_dashboard'))
+
+        response = self.client.post(reverse('request_evidence'), {
+            'evidence': self.evidence.id,
+            'purpose': 'Review evidence for the court case.',
+        })
+        self.assertRedirects(response, reverse('court_dashboard'))
+        court_request = CourtRequest.objects.get(requested_by=self.court)
+
+        self.client.logout()
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'role_admin',
+            'password': 'secure-pass-123',
+        })
+        self.assertRedirects(response, reverse('admin_dashboard'))
+        response = self.client.post(
+            reverse('update_court_request', args=[court_request.id]),
+            {'status': 'approved'},
+        )
+        self.assertRedirects(response, reverse('manage_court_requests'))
+        court_request.refresh_from_db()
+        self.assertEqual(court_request.status, 'approved')
+
+        self.client.logout()
+        self.client.post(reverse('login'), {
+            'username': 'role_court',
+            'password': 'secure-pass-123',
+        })
+        dashboard = self.client.get(reverse('court_dashboard'))
+        self.assertContains(dashboard, 'Approved')
 
     def test_django_admin_screen_keeps_admin_features_and_loads_theme(self):
         self.client.force_login(self.admin)

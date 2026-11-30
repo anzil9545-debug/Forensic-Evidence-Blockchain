@@ -7,10 +7,13 @@ from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import (
@@ -21,6 +24,7 @@ from .models import (
     Evidence,
     EvidenceCustody,
     PoliceStation,
+    RegistrationRequest,
     StaffAssignment,
     UserProfile,
 )
@@ -58,48 +62,82 @@ def user_login(request):
             )
 
             if user.is_superuser:
-                login(request, user)
-                if safe_next_url:
-                    return redirect(safe_next_url)
-                return redirect('admin_dashboard')
+                error = 'Administrators must use the separate Admin Login page.'
+            else:
+                try:
+                    profile = UserProfile.objects.get(user=user)
 
-            try:
-                profile = UserProfile.objects.get(user=user)
+                    if profile.role == 'police':
+                        login(request, user)
+                        if safe_next_url:
+                            return redirect(safe_next_url)
+                        return redirect('police_dashboard')
 
-                if profile.role == 'police':
-                    login(request, user)
-                    if safe_next_url:
-                        return redirect(safe_next_url)
-                    return redirect('police_dashboard')
+                    elif profile.role == 'staff':
+                        login(request, user)
+                        if safe_next_url:
+                            return redirect(safe_next_url)
+                        return redirect('staff_dashboard')
 
-                elif profile.role == 'staff':
-                    login(request, user)
-                    if safe_next_url:
-                        return redirect(safe_next_url)
-                    return redirect('staff_dashboard')
+                    elif profile.role == 'court':
+                        login(request, user)
+                        if safe_next_url:
+                            return redirect(safe_next_url)
+                        return redirect('court_dashboard')
 
-                elif profile.role == 'court':
-                    login(request, user)
-                    if safe_next_url:
-                        return redirect(safe_next_url)
-                    return redirect('court_dashboard')
+                    elif profile.role == 'admin':
+                        error = 'Administrators must use the separate Admin Login page.'
 
-                elif profile.role == 'admin':
-                    login(request, user)
-                    if safe_next_url:
-                        return redirect(safe_next_url)
-                    return redirect('admin_dashboard')
+                    else:
+                        error = 'Invalid user role.'
 
-                else:
-                    error = 'Invalid user role.'
-
-            except UserProfile.DoesNotExist:
-                error = 'No role assigned to this account.'
+                except UserProfile.DoesNotExist:
+                    error = 'No role assigned to this account.'
 
         else:
-            error = 'Invalid username or password.'
+            pending_user = User.objects.filter(
+                username=request.POST.get('username', '').strip(),
+                is_active=False
+            ).first()
+            registration = (
+                RegistrationRequest.objects.filter(user=pending_user).first()
+                if pending_user and pending_user.check_password(password)
+                else None
+            )
+            if registration and registration.status == 'pending':
+                error = 'Your account is waiting for administrator approval.'
+            elif registration and registration.status == 'rejected':
+                error = 'Your registration was not approved. Contact the administrator.'
+            else:
+                error = 'Invalid username or password.'
 
     return render(request, 'login.html', {'error': error})
+
+
+def admin_login(request):
+    error = ''
+
+    if request.method == 'POST':
+        user = authenticate(
+            request,
+            username=request.POST.get('username', '').strip(),
+            password=request.POST.get('password', '')
+        )
+
+        if user is not None and is_admin_user(user):
+            login(request, user)
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('admin_dashboard')
+
+        error = 'Invalid administrator username or password.'
+
+    return render(request, 'admin_login.html', {'error': error})
 
 
 
@@ -108,70 +146,102 @@ def user_logout(request):
     return redirect('login')
 
 
-def register_court(request):
+def register_account(request, role):
+    template = f'register_{role}.html'
+    role_names = dict(UserProfile.ROLE_CHOICES)
     if request.user.is_authenticated:
-        return redirect('court_dashboard')
+        return redirect('home')
 
+    values = {
+        field: request.POST.get(field, '').strip()
+        for field in ('full_name', 'email', 'phone', 'username', 'organization')
+    }
     error = ''
+    stations = PoliceStation.objects.order_by('name') if role == 'police' else []
+    station = None
+
     if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
+        station_id = request.POST.get('police_station', '')
+        values['police_station'] = station_id
+        if role == 'police' and station_id.isdecimal():
+            station = PoliceStation.objects.filter(pk=int(station_id)).first()
 
-        if not username or not password:
-            error = 'Username and password are required.'
-        elif password != confirm_password:
-            error = 'Passwords do not match.'
-        elif len(password) < 8:
-            error = 'Password must be at least 8 characters.'
-        elif User.objects.filter(username=username).exists():
-            error = 'This username is already in use.'
+        if not all(values[field] for field in ('full_name', 'email', 'phone', 'username')):
+            error = 'Please fill in your name, email, phone, and username.'
         else:
-            user = User.objects.create_user(username=username, password=password)
-            UserProfile.objects.create(user=user, role='court')
-            login(request, user)
-            return redirect('court_dashboard')
+            try:
+                validate_email(values['email'])
+            except ValidationError:
+                error = 'Enter a valid email address.'
 
-    return render(request, 'register_court.html', {'error': error})
+        if not error and len(values['full_name']) > 150:
+            error = 'Full name must be 150 characters or fewer.'
+        elif not error and len(values['email']) > 254:
+            error = 'Email address must be 254 characters or fewer.'
+        elif not error and len(values['phone']) > 15:
+            error = 'Phone number must be 15 characters or fewer.'
+        elif not error and len(values['username']) > 150:
+            error = 'Username must be 150 characters or fewer.'
+        elif not error and len(values['organization']) > 150:
+            error = 'Organization name must be 150 characters or fewer.'
+
+        if not error and role in ('court', 'staff') and not values['organization']:
+            error = 'Please enter your court or organization name.'
+        elif not error and role == 'police' and station is None:
+            error = 'Please select a police station.'
+        elif not error and not password:
+            error = 'Password is required.'
+        elif not error and password != confirm_password:
+            error = 'Passwords do not match.'
+        elif not error and len(password) < 8:
+            error = 'Password must be at least 8 characters.'
+        elif not error and User.objects.filter(username=values['username']).exists():
+            error = 'This username is already in use.'
+
+        if not error:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=values['username'],
+                    password=password,
+                    email=values['email'],
+                    first_name=values['full_name'],
+                    is_active=False,
+                )
+                UserProfile.objects.create(
+                    user=user,
+                    role=role,
+                    phone=values['phone'],
+                    police_station=station,
+                )
+                RegistrationRequest.objects.create(
+                    user=user,
+                    role=role,
+                    organization=values['organization'],
+                )
+            return render(request, 'registration_submitted.html', {
+                'role_name': role_names[role],
+            })
+
+    return render(request, template, {
+        'error': error,
+        'values': values,
+        'stations': stations,
+        'role_name': role_names[role],
+    })
+
+
+def register_court(request):
+    return register_account(request, 'court')
 
 
 def register_police(request):
-    if request.user.is_authenticated:
-        return redirect('police_dashboard')
+    return register_account(request, 'police')
 
-    error = ''
-    stations = PoliceStation.objects.all().order_by('name')
-    if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '')
-        confirm_password = request.POST.get('confirm_password', '')
-        station_id = request.POST.get('police_station')
-        station = get_object_or_404(PoliceStation, id=station_id) if station_id else None
 
-        if not username or not password:
-            error = 'Username and password are required.'
-        elif password != confirm_password:
-            error = 'Passwords do not match.'
-        elif len(password) < 8:
-            error = 'Password must be at least 8 characters.'
-        elif station is None:
-            error = 'Please select a police station.'
-        elif User.objects.filter(username=username).exists():
-            error = 'This username is already in use.'
-        else:
-            user = User.objects.create_user(username=username, password=password)
-            UserProfile.objects.create(
-                user=user,
-                role='police',
-                police_station=station
-            )
-            login(request, user)
-            return redirect('police_dashboard')
-
-    return render(request, 'register_police.html', {
-        'error': error,
-        'stations': stations
-    })
+def register_staff(request):
+    return register_account(request, 'staff')
 
 
 @login_required
@@ -708,25 +778,87 @@ def is_admin_user(user):
         return False
 
 
-@login_required
+@login_required(login_url='admin_login')
 def admin_dashboard(request):
 
     if not is_admin_user(request.user):
         return redirect('home')
 
     context = {
-        'staff_count': UserProfile.objects.filter(role='staff').count(),
-        'police_count': UserProfile.objects.filter(role='police').count(),
+        'staff_count': UserProfile.objects.filter(
+            role='staff',
+            user__is_active=True,
+        ).count(),
+        'police_count': UserProfile.objects.filter(
+            role='police',
+            user__is_active=True,
+        ).count(),
         'station_count': PoliceStation.objects.count(),
         'crime_count': Crime.objects.count(),
         'evidence_count': Evidence.objects.count(),
+        'pending_registrations': RegistrationRequest.objects.filter(
+            status='pending'
+        ).count(),
         'pending_requests': CourtRequest.objects.filter(
             status='pending'
         ).count()
     }
 
     return render(request, 'admin_dashboard.html', context)
-@login_required
+
+
+@login_required(login_url='admin_login')
+def manage_registrations(request):
+    if not is_admin_user(request.user):
+        return redirect('home')
+
+    registrations = RegistrationRequest.objects.select_related(
+        'user',
+        'user__userprofile__police_station',
+        'reviewed_by',
+    )
+    return render(request, 'manage_registrations.html', {
+        'registrations': registrations,
+    })
+
+
+@login_required(login_url='admin_login')
+@require_POST
+@transaction.atomic
+def review_registration(request, request_id):
+    if not is_admin_user(request.user):
+        return redirect('home')
+
+    registration = get_object_or_404(
+        RegistrationRequest.objects.select_related('user'),
+        id=request_id,
+    )
+    decision = request.POST.get('status')
+    if registration.status != 'pending':
+        messages.error(request, 'This registration request has already been reviewed.')
+    elif decision not in ('approved', 'rejected'):
+        messages.error(request, 'Choose approve or reject for this request.')
+    else:
+        registration.status = decision
+        registration.reviewed_at = timezone.now()
+        registration.reviewed_by = request.user
+        registration.save(update_fields=[
+            'status',
+            'reviewed_at',
+            'reviewed_by',
+        ])
+        if decision == 'approved':
+            registration.user.is_active = True
+            registration.user.save(update_fields=['is_active'])
+        messages.success(
+            request,
+            f'{registration.user.username} registration {decision}.'
+        )
+
+    return redirect('manage_registrations')
+
+
+@login_required(login_url='admin_login')
 def manage_staff(request):
 
     if not is_admin_user(request.user):
@@ -734,6 +866,8 @@ def manage_staff(request):
 
     staff_members = UserProfile.objects.filter(
         role='staff'
+    ).exclude(
+        user__registration_request__status='pending'
     ).select_related('user')
 
     return render(
@@ -743,19 +877,21 @@ def manage_staff(request):
     )
 
 
-@login_required
+@login_required(login_url='admin_login')
 def manage_police(request):
     if not is_admin_user(request.user):
         return redirect('home')
 
     police_profiles = UserProfile.objects.filter(
         role='police'
+    ).exclude(
+        user__registration_request__status='pending'
     ).select_related('user', 'police_station').order_by('user__username')
 
     return render(request, 'manage_police.html', {
         'police_profiles': police_profiles
     })
-@login_required
+@login_required(login_url='admin_login')
 def add_staff(request):
 
     if not is_admin_user(request.user):
@@ -794,7 +930,7 @@ def add_staff(request):
         return redirect('manage_staff')
 
     return render(request, 'add_staff.html')
-@login_required
+@login_required(login_url='admin_login')
 @require_POST
 def toggle_staff(request, staff_id):
 
@@ -814,7 +950,7 @@ def toggle_staff(request, staff_id):
     return redirect('manage_staff')
 
 
-@login_required
+@login_required(login_url='admin_login')
 @require_POST
 def toggle_police(request, profile_id):
     if not is_admin_user(request.user):
@@ -824,7 +960,7 @@ def toggle_police(request, profile_id):
     profile.user.is_active = not profile.user.is_active
     profile.user.save(update_fields=['is_active'])
     return redirect('manage_police')
-@login_required
+@login_required(login_url='admin_login')
 def manage_stations(request):
 
     if not is_admin_user(request.user):
@@ -837,7 +973,7 @@ def manage_stations(request):
         'manage_stations.html',
         {'stations': stations}
     )
-@login_required
+@login_required(login_url='admin_login')
 def add_station(request):
 
     if not is_admin_user(request.user):
@@ -871,7 +1007,7 @@ def add_station(request):
         return redirect('manage_stations')
 
     return render(request, 'add_station.html')
-@login_required
+@login_required(login_url='admin_login')
 def assign_staff(request):
 
     if not is_admin_user(request.user):
@@ -914,7 +1050,7 @@ def assign_staff(request):
         'staff_members': staff_members,
         'crimes': crimes
     })
-@login_required
+@login_required(login_url='admin_login')
 def manage_court_requests(request):
 
     if not is_admin_user(request.user):
@@ -929,7 +1065,7 @@ def manage_court_requests(request):
         'manage_court_requests.html',
         {'requests': requests}
     )
-@login_required
+@login_required(login_url='admin_login')
 @require_POST
 def update_court_request(request, request_id):
 

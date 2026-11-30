@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account Registration Requests</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+</head>
+<body>
+<main class="page-shell">
+    <header class="topbar">
+        <div>
+            <p class="tagline">ADMINISTRATION</p>
+            <h1>Account Registration Requests</h1>
+            <p>Review applicant details and approve or reject each request.</p>
+        </div>
+        <a class="btn" href="{% url 'admin_dashboard' %}">Back to Admin</a>
+    </header>
+
+    {% for message in messages %}
+        <p class="{% if message.tags == 'error' %}error{% else %}success{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <div class="card registration-notice">
+        Applicant passwords are never displayed to administrators. Approved accounts can sign in using the password chosen during registration.
+    </div>
+
+    <div class="card registration-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Requested role</th>
+                    <th>Contact</th>
+                    <th>Station / organization</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Admin action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in registrations %}
+                <tr>
+                    <td>
+                        <strong>{{ item.user.first_name|default:"Name not provided" }}</strong><br>
+                        Username: {{ item.user.username }}
+                    </td>
+                    <td>{{ item.get_role_display }}</td>
+                    <td>
+                        {{ item.user.email }}<br>
+                        {{ item.user.userprofile.phone }}
+                    </td>
+                    <td>
+                        {% if item.user.userprofile.police_station %}
+                            {{ item.user.userprofile.police_station.name }}
+                            ({{ item.user.userprofile.police_station.station_code }})
+                        {% else %}
+                            {{ item.organization|default:"Not provided" }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.submitted_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ item.get_status_display }}</td>
+                    <td>
+                        {% if item.status == 'pending' %}
+                        <div class="table-actions">
+                            <form method="post" action="{% url 'review_registration' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="approved">
+                                <button type="submit">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'review_registration' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="rejected">
+                                <button type="submit">Reject</button>
+                            </form>
+                        </div>
+                        {% else %}
+                            {% if item.reviewed_by %}Reviewed by {{ item.reviewed_by.username }}{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">No registration requests have been submitted.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

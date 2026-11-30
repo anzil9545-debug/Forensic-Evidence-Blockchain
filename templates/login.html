@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Forensic Blockchain</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -21,8 +21,8 @@
 
         .login-box {
             background: #17243a;
-            padding: 40px;
-            width: 320px;
+            padding: 32px;
+            width: min(440px, calc(100vw - 32px));
             border-radius: 12px;
         }
 
@@ -55,12 +55,7 @@
             text-align: center;
         }
 
-        a {
-            color: #38bdf8;
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-        }
+        .login-links { display: flex; justify-content: center; margin-top: 16px; }
     </style>
 </head>
 
@@ -88,10 +83,15 @@
             <button type="submit">Login</button>
         </form>
 
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <a href="/">Back to Home</a>
-            <a href="{% url 'register_court' %}">Register Court</a>
-            <a href="{% url 'register_police' %}">Register Police</a>
+        <div class="login-links">
+            <a class="btn" href="{% url 'home' %}">Back to Home</a>
+        </div>
+        <hr>
+        <h3>New account?</h3>
+        <div class="registration-links">
+            <a class="btn" href="{% url 'register_court' %}">Register Court</a>
+            <a class="btn" href="{% url 'register_police' %}">Register Police</a>
+            <a class="btn" href="{% url 'register_staff' %}">Register Staff</a>
         </div>
     </div>
 </body>
