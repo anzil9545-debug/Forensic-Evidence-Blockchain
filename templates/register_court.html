@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Court Registration</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+</head>
+<body>
+<main class="container">
+    <h2>Court Registration</h2>
+    {% if error %}<p style="color:#f87171">{{ error }}</p>{% endif %}
+    <form method="POST">
+        {% csrf_token %}
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" minlength="8" required>
+        <label for="confirm_password">Confirm password</label>
+        <input id="confirm_password" type="password" name="confirm_password" minlength="8" required>
+        <button type="submit">Create Court Account</button>
+    </form>
+    <div class="nav-actions" style="margin-top:18px">
+        <a class="btn" href="{% url 'login' %}">Back to Login</a>
+        <a class="btn" href="{% url 'home' %}">Home</a>
+    </div>
+</main>
+</body>
+</html>

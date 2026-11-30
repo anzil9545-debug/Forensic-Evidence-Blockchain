@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Staff Attendance</title>
+    <style>
+        body { background:#0b1120; color:white; font-family:Arial; padding:30px; }
+        .container { max-width:700px; margin:auto; }
+        .card { background:#17243a; padding:20px; margin:15px 0; border-radius:10px; }
+        button { padding:12px; background:#0284c7; color:white; border:0; cursor:pointer; }
+        a { color:#38bdf8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Staff Attendance</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Mark Today's Attendance</button>
+    </form>
+
+    <h3>Attendance History</h3>
+
+    {% for record in attendance_records %}
+    <div class="card">
+        <p><b>Date:</b> {{ record.date }}</p>
+        <p><b>Check In:</b> {{ record.check_in }}</p>
+    </div>
+    {% empty %}
+        <p>No attendance records available.</p>
+    {% endfor %}
+
+    <a href="{% url 'staff_dashboard' %}">Back to Dashboard</a>
+</div>
+</body>
+</html>

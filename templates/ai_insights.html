@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local AI Case Insights</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+</head>
+<body>
+<main class="page-shell ai-shell">
+    <header class="topbar">
+        <div>
+            <p class="tagline">PRIVATE LOCAL ASSISTANT</p>
+            <h1>AI Case Insights</h1>
+            <p>Documentation support from the local <strong>{{ model_name }}</strong> Ollama model.</p>
+        </div>
+        <a class="btn" href="{% url 'home' %}">Home</a>
+    </header>
+
+    <section class="ai-notice card">
+        <span class="ai-pulse" aria-hidden="true"></span>
+        <div>
+            <strong>Local-only processing</strong>
+            <p>Case descriptions, evidence metadata and custody notes are sent only to Ollama on this computer. Evidence files are not sent to the model.</p>
+            <p>AI text is a draft for human review. It does not determine authenticity, guilt, or legal conclusions.</p>
+        </div>
+    </section>
+
+    {% if error %}<p class="error ai-message">{{ error }}</p>{% endif %}
+    {% if not cases %}
+        <section class="card ai-empty">
+            <h2>No cases available</h2>
+            <p>Cases appear here according to your role. Court accounts can use cases with approved evidence requests.</p>
+        </section>
+    {% else %}
+        <section class="card ai-form-card">
+            <h2>Choose an analysis task</h2>
+            <form method="post">
+                {% csrf_token %}
+                <label for="case_id">Case</label>
+                <select id="case_id" name="case_id" required>
+                    {% for case in cases %}
+                        <option value="{{ case.id }}" {% if selected_case.id == case.id %}selected{% endif %}>
+                            {{ case.crime_number }} — {{ case.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="task">Task</label>
+                <select id="task" name="task" required>
+                    <option value="case_summary" {% if selected_task == 'case_summary' %}selected{% endif %}>Draft neutral case summary</option>
+                    <option value="report_draft" {% if selected_task == 'report_draft' %}selected{% endif %}>Draft a structured report</option>
+                    <option value="missing_information" {% if selected_task == 'missing_information' %}selected{% endif %}>Check for missing documentation</option>
+                </select>
+                <button type="submit">Generate Local AI Draft</button>
+            </form>
+        </section>
+
+        {% if result %}
+            <section class="card ai-result" aria-live="polite">
+                <div class="topbar">
+                    <h2>AI-generated draft</h2>
+                    <span class="ai-badge">Human review required</span>
+                </div>
+                <div class="ai-result-text">{{ result }}</div>
+                <p class="ai-footnote">Review against the original records before using or sharing this draft.</p>
+            </section>
+        {% endif %}
+    {% endif %}
+</main>
+</body>
+</html>

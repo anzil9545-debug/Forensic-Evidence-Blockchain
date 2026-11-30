@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <title>Add Evidence</title>
+
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: #17243a;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px;
+            width: 100%;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+
+        .error {
+            color: #f87171;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Add Forensic Evidence</h2>
+
+    <p>
+        <b>Crime Number:</b>
+        {{ crime.crime_number }}
+    </p>
+
+    <p>
+        <b>Crime Title:</b>
+        {{ crime.title }}
+    </p>
+
+    {% for message in messages %}
+        <p class="error">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <label>Evidence Name</label>
+        <input
+            type="text"
+            name="evidence_name"
+            placeholder="Enter evidence name"
+            required
+        >
+
+        <label>Evidence Description</label>
+        <textarea
+            name="description"
+            rows="4"
+            placeholder="Enter evidence description"
+            required
+        ></textarea>
+
+        <label>Upload Evidence File</label>
+        <input
+            type="file"
+            name="file"
+            required
+        >
+
+        <button type="submit">
+            Upload Evidence
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'crime_details' crime.id %}">
+        Back to Crime Details
+    </a>
+
+</div>
+
+</body>
+</html>

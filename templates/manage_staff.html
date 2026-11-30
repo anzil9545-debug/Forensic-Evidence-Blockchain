@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Manage Staff</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Staff Management</h2>
+<a href="{% url 'add_staff' %}">Add New Staff</a>
+
+{% for member in staff_members %}
+<div style="background:#17243a;padding:20px;margin:15px 0;border-radius:10px">
+    <p>Username: {{ member.user.username }}</p>
+    <p>Name: {{ member.user.first_name }} {{ member.user.last_name }}</p>
+    <p>Phone: {{ member.phone }}</p>
+    <p>Account: {% if member.user.is_active %}Active{% else %}Inactive{% endif %}</p>
+
+    <form method="POST" action="{% url 'toggle_staff' member.id %}">
+        {% csrf_token %}
+        <button type="submit">
+            {% if member.user.is_active %}Deactivate{% else %}Activate{% endif %}
+        </button>
+    </form>
+</div>
+{% empty %}
+<p>No staff members found.</p>
+{% endfor %}
+
+<a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+</body>
+</html>

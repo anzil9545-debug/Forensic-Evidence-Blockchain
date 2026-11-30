@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Assign Staff</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Assign Staff to Crime</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <p>Select Staff</p>
+    <select name="staff" required>
+        {% for member in staff_members %}
+        <option value="{{ member.id }}">{{ member.user.username }}</option>
+        {% endfor %}
+    </select>
+
+    <p>Select Crime</p>
+    <select name="crime" required>
+        {% for crime in crimes %}
+        <option value="{{ crime.id }}">{{ crime.crime_number }} - {{ crime.title }}</option>
+        {% endfor %}
+    </select>
+
+    <p>Task Description</p>
+    <textarea name="task_description" required></textarea>
+
+    <br><br>
+    <button type="submit">Assign Staff</button>
+</form>
+
+<a href="{% url 'admin_dashboard' %}">Back</a>
+</body>
+</html>

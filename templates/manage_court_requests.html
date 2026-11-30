@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Court Requests</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Court Evidence Requests</h2>
+
+{% for item in requests %}
+<div style="background:#17243a;padding:20px;margin:15px 0">
+    <h3>{{ item.crime.crime_number }}</h3>
+    <p>Evidence: {{ item.evidence.evidence_name }}</p>
+    <p>Requested by: {{ item.requested_by.username }}</p>
+    <p>Purpose: {{ item.purpose }}</p>
+    <p>Status: {{ item.get_status_display }}</p>
+
+    {% if item.status == 'pending' %}
+    <form class="request-actions" method="POST" action="{% url 'update_court_request' item.id %}">
+        {% csrf_token %}
+        <button name="status" value="approved">Approve</button>
+        <button name="status" value="rejected">Reject</button>
+    </form>
+    {% endif %}
+</div>
+{% empty %}
+<p>No court requests found.</p>
+{% endfor %}
+
+<a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+</head>
+<body>
+<div class="container">
+    <h2>Admin Dashboard</h2>
+
+    <div class="cards">
+        <div class="card">Staff: {{ staff_count }}</div>
+        <div class="card">Police: {{ police_count }}</div>
+        <div class="card">Stations: {{ station_count }}</div>
+        <div class="card">Crimes: {{ crime_count }}</div>
+        <div class="card">Evidence: {{ evidence_count }}</div>
+        <div class="card">Pending Requests: {{ pending_requests }}</div>
+    </div>
+
+    <h3>Management</h3>
+    <div class="action-grid">
+        <a class="btn" href="{% url 'manage_staff' %}">Manage Staff</a>
+        <a class="btn" href="{% url 'manage_police' %}">Registered Police</a>
+        <a class="btn" href="{% url 'add_staff' %}">Add Staff</a>
+        <a class="btn" href="{% url 'manage_stations' %}">Police Stations</a>
+        <a class="btn" href="{% url 'add_station' %}">Add Station</a>
+        <a class="btn" href="{% url 'assign_staff' %}">Assign Staff</a>
+        <a class="btn" href="{% url 'manage_court_requests' %}">Court Requests</a>
+        <a class="btn" href="{% url 'blockchain_records' %}">Blockchain</a>
+        <a class="btn" href="{% url 'verify_blockchain' %}">Verify Blockchain</a>
+        <a class="btn" href="{% url 'ai_insights' %}">AI Case Insights</a>
+        <a class="btn" href="/admin/">Django Admin</a>
+        <a class="btn" href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+</body>
+</html>

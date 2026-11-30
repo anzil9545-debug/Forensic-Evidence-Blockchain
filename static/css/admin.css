@@ -1,0 +1,35 @@
+@keyframes admin-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#content-main, #content-related, .dashboard .module {
+    animation: admin-enter .45s ease-out both;
+}
+
+#header {
+    background: linear-gradient(110deg, #0b2637, #0e4b54);
+    border-bottom: 1px solid rgba(56, 189, 248, .35);
+}
+
+#branding h1, #branding h1 a:link, #branding h1 a:visited {
+    color: #e6fbff;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: #12616b;
+}
+
+a:link, a:visited {
+    color: #63d7e8;
+}
+
+div.breadcrumbs {
+    background: #123849;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #content-main, #content-related, .dashboard .module {
+        animation-duration: .01ms;
+    }
+}

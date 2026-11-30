@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Add Staff</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Add New Staff</h2>
+
+<p style="color:#f87171">{{ error }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <p>Username</p>
+    <input name="username" required>
+
+    <p>Password</p>
+    <input type="password" name="password" required>
+
+    <p>First Name</p>
+    <input name="first_name">
+
+    <p>Last Name</p>
+    <input name="last_name">
+
+    <p>Phone</p>
+    <input name="phone">
+
+    <br><br>
+    <button type="submit">Create Staff</button>
+</form>
+
+<a href="{% url 'manage_staff' %}">Back</a>
+</body>
+</html>

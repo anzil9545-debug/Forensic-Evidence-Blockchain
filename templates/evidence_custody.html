@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Evidence Custody History</title>
+</head>
+<body>
+
+<h1>Evidence Chain of Custody</h1>
+
+<h3>Evidence: {{ evidence.evidence_name }}</h3>
+
+<p>Crime Number: {{ evidence.crime.crime_number }}</p>
+
+<p>Current Status: {{ evidence.get_status_display }}</p>
+
+<hr>
+
+<h2>Custody History</h2>
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>Action</th>
+        <th>Handled By</th>
+        <th>Notes</th>
+        <th>Date and Time</th>
+    </tr>
+
+    {% for record in records %}
+    <tr>
+        <td>{{ record.get_action_display }}</td>
+        <td>{{ record.handled_by.username }}</td>
+        <td>{{ record.notes }}</td>
+        <td>{{ record.timestamp }}</td>
+    </tr>
+
+    {% empty %}
+    <tr>
+        <td colspan="4">No custody history available.</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+<br>
+
+<a href="{% url 'home' %}">Back to Home</a>
+
+</body>
+</html>

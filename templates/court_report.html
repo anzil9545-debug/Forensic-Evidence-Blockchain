@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Court Evidence Report</title>
+</head>
+<body>
+<main class="page-shell">
+    <div class="topbar no-print">
+        <h1>Approved Evidence Report</h1>
+        <div class="nav-actions">
+            <button type="button" onclick="window.print()">Print Report</button>
+            <a class="btn" href="{% url 'court_dashboard' %}">Back to Dashboard</a>
+        </div>
+    </div>
+    <section class="card report-heading">
+        <h2>Forensic Evidence Submission</h2>
+        <p>Generated for {{ request.user.username }} on {% now "DATE_FORMAT" %}</p>
+    </section>
+    {% for item in approved_requests %}
+    <section class="card report-record">
+        <h3>{{ item.evidence.evidence_name }}</h3>
+        <p><strong>Crime number:</strong> {{ item.crime.crime_number }}</p>
+        <p><strong>Description:</strong> {{ item.evidence.description }}</p>
+        <p><strong>Status:</strong> {{ item.evidence.get_status_display }}</p>
+        <p><strong>Request purpose:</strong> {{ item.purpose }}</p>
+        <p><strong>Requested at:</strong> {{ item.requested_at }}</p>
+        <p class="hash-value"><strong>SHA-256:</strong> {{ item.evidence.sha256_hash }}</p>
+    </section>
+    {% empty %}
+    <p class="card">No approved evidence is available for this report.</p>
+    {% endfor %}
+</main>
+</body>
+</html>

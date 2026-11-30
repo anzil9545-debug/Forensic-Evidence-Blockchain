@@ -1,0 +1,148 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: white;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #111c30;
+}
+
+.navbar h2 {
+    color: #38bdf8;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    padding: 60px 10%;
+    background: linear-gradient(120deg, #0f172a, #123d5b);
+}
+
+.hero-content {
+    max-width: 700px;
+}
+
+.tagline {
+    color: #38bdf8;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.hero-content p {
+    line-height: 1.8;
+    color: #cbd5e1;
+}
+
+.main-btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 13px 25px;
+    background: #0284c7;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.modules {
+    padding: 55px 8%;
+    text-align: center;
+}
+
+.modules h2 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    margin-bottom: 35px;
+}
+
+.module-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.module-card {
+    background: #17243a;
+    padding: 30px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.module-card h3 {
+    color: #38bdf8;
+    margin-bottom: 15px;
+}
+
+.module-card p {
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.module-card a {
+    display: inline-block;
+    background: #0284c7;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.blockchain {
+    padding: 45px 10%;
+    text-align: center;
+    background: #111c30;
+}
+
+.blockchain h2 {
+    color: #38bdf8;
+    margin-bottom: 15px;
+}
+
+.blockchain p {
+    color: #cbd5e1;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94a3b8;
+}
+
+@media (max-width: 650px) {
+    .module-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+}

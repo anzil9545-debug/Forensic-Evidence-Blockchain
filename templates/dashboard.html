@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <title>{{ role }} Dashboard</title>
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        a {
+            color: white;
+            background: #0284c7;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ role }} Dashboard</h1>
+    <h2>Welcome to Forensic Evidence Management System</h2>
+
+    <p>You have successfully logged in.</p>
+
+    {% if role == 'Police Station' %}
+    <p><a href="{% url 'add_crime' %}">Register New Crime</a></p>
+    <p><a href="{% url 'view_crimes' %}">View Crime Records</a></p>
+{% endif %}
+
+<a href="{% url 'logout' %}">Logout</a>
+</body>
+</html>

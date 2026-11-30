@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Approved Evidence</title>
+</head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+
+<h2>Approved Evidence</h2>
+
+{% for item in approved_requests %}
+
+<div style="background:#17243a;padding:20px;margin:15px 0;border-radius:10px">
+    <h3>{{ item.evidence.evidence_name }}</h3>
+
+    <p>Crime Number: {{ item.crime.crime_number }}</p>
+    <p>Description: {{ item.evidence.description }}</p>
+    <p>SHA-256: {{ item.evidence.sha256_hash }}</p>
+
+    {% if item.evidence.file %}
+        <a href="{% url 'serve_evidence_file' item.evidence.id %}">
+            Download Evidence File
+        </a>
+    {% endif %}
+
+    <br><br>
+
+    <a href="{% url 'verify_court_evidence' item.id %}">
+        Verify Authenticity
+    </a>
+    | <a href="{% url 'evidence_custody_history' item.evidence.id %}">Chain of Custody</a>
+</div>
+
+{% empty %}
+<p>No approved evidence available.</p>
+{% endfor %}
+
+<a href="{% url 'court_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

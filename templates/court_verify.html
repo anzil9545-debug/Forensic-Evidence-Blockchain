@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Evidence Verification</title>
+</head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+
+<h2>Evidence Authenticity Verification</h2>
+
+<p>Evidence: {{ court_request.evidence.evidence_name }}</p>
+<p>Crime: {{ court_request.crime.crime_number }}</p>
+
+{% if is_valid %}
+    <h3 style="color:#4ade80">
+        Evidence integrity verified successfully.
+    </h3>
+{% else %}
+    <h3 style="color:#f87171">
+        Evidence verification failed.
+    </h3>
+    <p>{{ error }}</p>
+{% endif %}
+
+<button onclick="window.print()">Print Report</button>
+
+<br><br>
+
+<a href="{% url 'court_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

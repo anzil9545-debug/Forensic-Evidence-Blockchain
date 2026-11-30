@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Court Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <style>
+        body { background:#0b1120; color:white; font-family:Arial; padding:30px; }
+        .container { max-width:1000px; margin:auto; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; }
+        .card { background:#17243a; padding:20px; border-radius:10px; }
+        a { color:#38bdf8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Court Dashboard</h2>
+
+    <h3>Welcome {{ request.user.username }}</h3>
+
+    <div class="cards">
+        <div class="card">Total Requests: {{ total_requests }}</div>
+        <div class="card">Pending: {{ pending_requests }}</div>
+        <div class="card">Approved: {{ approved_requests }}</div>
+        <div class="card">Rejected: {{ rejected_requests }}</div>
+    </div>
+
+    <h3>My Evidence Requests</h3>
+
+    <p>
+        <a href="{% url 'request_evidence' %}">Request Evidence</a> |
+        <a href="{% url 'approved_evidence' %}">Approved Evidence</a> |
+        <a href="{% url 'court_report' %}">Print Report</a> |
+        <a href="{% url 'ai_insights' %}">AI Case Insights</a> |
+        <a href="{% url 'logout' %}">Logout</a>
+    </p>
+
+    {% for item in court_requests %}
+    <div class="card" style="margin-top:15px">
+        <p>Crime: {{ item.crime.crime_number }}</p>
+        <p>Evidence: {{ item.evidence.evidence_name }}</p>
+        <p>Status: {{ item.get_status_display }}</p>
+        <p>Requested: {{ item.requested_at }}</p>
+
+        {% if item.status == 'approved' %}
+            <a href="{% url 'verify_court_evidence' item.id %}">
+                Verify Evidence
+            </a>
+        {% endif %}
+    </div>
+    {% empty %}
+        <p>You have not requested any evidence.</p>
+    {% endfor %}
+</div>
+</body>
+</html>

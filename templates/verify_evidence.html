@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Verify Evidence</title>
+</head>
+<body>
+
+<h1>Verify Evidence</h1>
+
+<h3>Evidence Details</h3>
+
+<p><strong>Evidence Name:</strong> {{ evidence.evidence_name }}</p>
+
+<p><strong>Crime Number:</strong> {{ evidence.crime.crime_number }}</p>
+
+<p><strong>Description:</strong> {{ evidence.description }}</p>
+
+<p><strong>Current Status:</strong> {{ evidence.get_status_display }}</p>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Select Verification Status:</label>
+
+    <select name="status" required>
+        <option value="">Select Status</option>
+        <option value="verified">Verified</option>
+        <option value="rejected">Rejected</option>
+    </select>
+
+    <br><br>
+
+    <label>Verification Notes:</label>
+
+    <textarea name="notes" rows="5" required></textarea>
+
+    <br><br>
+
+    <button type="submit">Submit Verification</button>
+</form>
+
+<br>
+
+<a href="{% url 'staff_dashboard' %}">Back to Staff Dashboard</a>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Staff Assignments</title>
+</head>
+<body>
+
+<h1>Staff Assignments</h1>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Staff Name</th>
+        <th>Crime Number</th>
+        <th>Task</th>
+        <th>Status</th>
+        <th>Assigned Date</th>
+    </tr>
+
+    {% for item in assignments %}
+    <tr>
+        <td>{{ item.staff.username }}</td>
+        <td>{{ item.crime.crime_number }}</td>
+        <td>{{ item.task_description }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{{ item.assigned_at }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No staff assignments found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="{% url 'police_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

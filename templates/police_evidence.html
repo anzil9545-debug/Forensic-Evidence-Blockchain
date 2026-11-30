@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Police Evidence</title>
+</head>
+<body>
+
+<h1>Evidence Records</h1>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Evidence Name</th>
+        <th>Crime Number</th>
+        <th>Collected By</th>
+        <th>Status</th>
+        <th>Collected At</th>
+        <th>SHA-256 Hash</th>
+        <th>History</th>
+    </tr>
+
+    {% for item in evidence_list %}
+    <tr>
+        <td>{{ item.evidence_name }}</td>
+        <td>{{ item.crime.crime_number }}</td>
+        <td>{{ item.collected_by.username }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{{ item.collected_at }}</td>
+        <td>{{ item.sha256_hash }}</td>
+        <td>
+            <a href="{% url 'evidence_custody_history' item.id %}">Chain of custody</a>
+            {% if item.file %} | <a href="{% url 'serve_evidence_file' item.id %}">Download</a>{% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7">No evidence records found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="{% url 'police_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

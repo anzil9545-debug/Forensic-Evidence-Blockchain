@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Staff Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <style>
+        body { background:#0b1120; color:white; font-family:Arial; padding:30px; }
+        .container { max-width:900px; margin:auto; }
+        .card { background:#17243a; padding:20px; margin:15px 0; border-radius:10px; }
+        a { color:#38bdf8; }
+        button { padding:10px; background:#0284c7; color:white; border:0; cursor:pointer; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Staff Dashboard</h2>
+
+    <p>Welcome, {{ request.user.username }}</p>
+
+    <p>
+        <a href="{% url 'staff_profile' %}">My Profile</a> |
+        <a href="{% url 'mark_attendance' %}">Attendance</a> |
+        <a href="{% url 'blockchain_records' %}">Blockchain Records</a> |
+        <a href="{% url 'ai_insights' %}">AI Case Insights</a> |
+        <a href="{% url 'logout' %}">Logout</a>
+    </p>
+
+    <h3>My Assigned Cases</h3>
+
+    {% for assignment in assignments %}
+    <div class="card">
+        <h3>{{ assignment.crime.crime_number }}</h3>
+        <p><b>Crime:</b> {{ assignment.crime.title }}</p>
+        <p><b>Task:</b> {{ assignment.task_description }}</p>
+        <p><b>Status:</b> {{ assignment.get_status_display }}</p>
+
+        <p><a class="btn" href="{% url 'add_evidence' assignment.crime.id %}">Collect / Upload Evidence</a></p>
+
+        <h4>Case Evidence</h4>
+        {% for item in assignment.crime.evidence.all %}
+            <p>
+                {{ item.evidence_name }} — {{ item.get_status_display }}
+                <a href="{% url 'evidence_custody_history' item.id %}">Chain of custody</a>
+                {% if item.file %}<a href="{% url 'serve_evidence_file' item.id %}">Download</a>{% endif %}
+                {% if item.status == 'collected' %}
+                    <a href="{% url 'verify_evidence' item.id %}">Verify evidence</a>
+                {% endif %}
+            </p>
+        {% empty %}
+            <p>No evidence has been uploaded to this case yet.</p>
+        {% endfor %}
+
+        <form method="POST" action="{% url 'update_assignment' assignment.id %}">
+            {% csrf_token %}
+            <select name="status">
+                <option value="assigned">Assigned</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+            <button type="submit">Update Status</button>
+        </form>
+    </div>
+    {% empty %}
+        <p>No cases assigned yet.</p>
+    {% endfor %}
+</div>
+</body>
+</html>

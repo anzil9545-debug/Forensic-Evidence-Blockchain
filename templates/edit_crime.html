@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <title>Edit Crime Details</title>
+
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: #17243a;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit Crime Details</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="text" name="crime_number"
+               value="{{ crime.crime_number }}" required>
+
+        <input type="text" name="title"
+               value="{{ crime.title }}" required>
+
+        <textarea name="description" rows="4"
+                  required>{{ crime.description }}</textarea>
+
+        <input type="text" name="location"
+               value="{{ crime.location }}" required>
+
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <p>
+        <a href="{% url 'view_crimes' %}">Back to Crime Records</a>
+    </p>
+
+</div>
+
+</body>
+</html>

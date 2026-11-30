@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <meta charset="UTF-8">
+    <title>Crime Records</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <style>
+        body { padding: 30px; }
+        h2 { color: #38bdf8; text-align: center; }
+        .record-links a { color: #38bdf8; }
+        .record-links form { display: inline-flex; }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <h2>Registered Crime Records</h2>
+
+    <table>
+        <tr>
+            <th>Crime Number</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Location</th>
+            <th>Reported At</th>
+             <th>Action</th>
+        </tr>
+
+        {% for crime in crimes %}
+        <tr>
+    <td>{{ crime.crime_number }}</td>
+    <td>{{ crime.title }}</td>
+    <td>{{ crime.description }}</td>
+    <td>{{ crime.location }}</td>
+    <td>{{ crime.reported_at }}</td>
+    <td class="record-links">
+      <div class="table-actions">
+        <a href="{% url 'crime_details' crime.id %}">
+            View Details
+        </a>
+        <a href="{% url 'edit_crime' crime.id %}">
+            Edit
+        </a>
+        <form method="POST" action="{% url 'delete_crime' crime.id %}" onsubmit="return confirm('Are you sure you want to delete this crime?');">
+            {% csrf_token %}
+            <button type="submit" style="background:#dc2626;">Delete</button>
+        </form>
+      </div>
+    </td>
+</tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/police/dashboard/">Back to Dashboard</a></p>
+    <p><a href="{% url 'add_crime' %}">Register Another Crime</a></p>
+</div>
+</body>
+</html>

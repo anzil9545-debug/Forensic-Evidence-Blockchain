@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Police Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+</head>
+<body>
+<div class="page-shell">
+    <div class="topbar">
+        <div><h1>Police Station Dashboard</h1><p>Station: {{ station.name }}</p></div>
+        <a class="btn" href="{% url 'logout' %}">Logout</a>
+    </div>
+    <div class="cards">
+        <div class="card">Total Crimes<br><strong>{{ total_crimes }}</strong></div>
+        <div class="card">Total Evidence<br><strong>{{ total_evidence }}</strong></div>
+        <div class="card">Collected<br><strong>{{ collected_evidence }}</strong></div>
+        <div class="card">Verified<br><strong>{{ verified_evidence }}</strong></div>
+        <div class="card">Rejected<br><strong>{{ rejected_evidence }}</strong></div>
+        <div class="card">Assignments<br><strong>{{ total_assignments }}</strong></div>
+    </div>
+    <h2 style="margin-top:28px">Police Management</h2>
+    <div class="action-grid">
+        <a class="btn" href="{% url 'add_crime' %}">Register Crime</a>
+        <a class="btn" href="{% url 'view_crimes' %}">View Crimes</a>
+        <a class="btn" href="{% url 'police_evidence_list' %}">View Evidence</a>
+        <a class="btn" href="{% url 'police_assignments' %}">Staff Assignments</a>
+        <a class="btn" href="{% url 'police_report' %}">Generate Report</a>
+        <a class="btn" href="{% url 'blockchain_records' %}">Blockchain Records</a>
+        <a class="btn" href="{% url 'verify_blockchain' %}">Verify Blockchain</a>
+        <a class="btn" href="{% url 'ai_insights' %}">AI Case Insights</a>
+    </div>
+</div>
+</body>
+</html>

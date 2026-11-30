@@ -1,0 +1,110 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Forensic Evidence Using Blockchain</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="brand-lockup" href="{% url 'home' %}" aria-label="Forensic Evidence home">
+            <img class="brand-mark" src="{% static 'images/brand-mark.svg' %}" width="38" height="38" alt="">
+            <h2 class="hover-wave" aria-label="Forensic Blockchain"><span class="wave-word">FORENSIC</span><span class="wave-word">BLOCKCHAIN</span></h2>
+        </a>
+        <div>
+            <a href="{% url 'login' %}">User Login</a>
+            <a href="{% url 'admin_dashboard' %}">Admin</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+
+            <p class="tagline">SECURE DIGITAL EVIDENCE MANAGEMENT</p>
+
+            <h1 class="hover-wave">
+                <span class="wave-word">Forensic</span>
+                <span class="wave-word">Evidence</span><br>
+                <span class="wave-word">Using</span>
+                <span class="wave-word">Blockchain</span>
+            </h1>
+
+            <p>
+                A secure platform for managing, tracking and
+                verifying forensic evidence using blockchain technology.
+            </p>
+
+            <a href="#modules" class="main-btn">
+                Explore Departments
+            </a>
+
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <img src="{% static 'images/brand-mark.svg' %}" width="160" height="160" alt="">
+        </div>
+    </section>
+
+    <section id="modules" class="modules">
+
+        <h2 class="hover-wave" aria-label="Choose Your Department"><span class="wave-word">Choose</span> <span class="wave-word">Your</span> <span class="wave-word">Department</span></h2>
+
+        <p class="subtitle">
+            Select your department to access the system.
+        </p>
+
+        <div class="module-container">
+
+            <div class="module-card">
+                <h3 class="hover-wave" aria-label="Admin">
+                    <img class="module-logo" src="{% static 'images/module-admin.svg' %}" width="32" height="32" alt="">
+                    <span class="wave-word">Admin</span>
+                </h3>
+                <a href="{% url 'admin_dashboard' %}">Open Admin</a>
+            </div>
+
+            <div class="module-card">
+                <h3 class="hover-wave" aria-label="Court">
+                    <img class="module-logo" src="{% static 'images/module-court.svg' %}" width="32" height="32" alt="">
+                    <span class="wave-word">Court</span>
+                </h3>
+                <a href="{% url 'register_court' %}">Register Court</a>
+            </div>
+
+            <div class="module-card">
+                <h3 class="hover-wave" aria-label="Staff">
+                    <img class="module-logo" src="{% static 'images/module-staff.svg' %}" width="32" height="32" alt="">
+                    <span class="wave-word">Staff</span>
+                </h3>
+                <a href="{% url 'login' %}">Open Staff Login</a>
+            </div>
+
+            <div class="module-card">
+                <h3 class="hover-wave" aria-label="Police Station">
+                    <img class="module-logo" src="{% static 'images/module-police.svg' %}" width="32" height="32" alt="">
+                    <span class="wave-word">Police</span><span class="wave-word">Station</span>
+                </h3>
+                <a href="{% url 'register_police' %}">Register Police</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="blockchain">
+        <h2 class="hover-wave" aria-label="Blockchain Security"><span class="wave-word">Blockchain</span><span class="wave-word">Security</span></h2>
+    </section>
+
+    <footer>
+        <img class="footer-mark" src="{% static 'images/brand-mark.svg' %}" width="30" height="30" alt="Forensic Evidence logo">
+        <p>Forensic Evidence Management System</p>
+        <p>Blockchain Technology | Digital Security</p>
+    </footer>
+
+</body>
+</html>

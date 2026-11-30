@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Police Station Report</title>
+</head>
+<body>
+
+<h1>Police Station Report</h1>
+
+<h3>Station: {{ station.name }}</h3>
+<p>Station Code: {{ station.station_code }}</p>
+
+<hr>
+
+<h2>Crime Records</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Crime Number</th>
+        <th>Title</th>
+        <th>Location</th>
+        <th>Reported At</th>
+    </tr>
+
+    {% for crime in crimes %}
+    <tr>
+        <td>{{ crime.crime_number }}</td>
+        <td>{{ crime.title }}</td>
+        <td>{{ crime.location }}</td>
+        <td>{{ crime.reported_at }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No crimes found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<h2>Evidence Records</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Evidence</th>
+        <th>Crime Number</th>
+        <th>Status</th>
+        <th>SHA-256 Hash</th>
+    </tr>
+
+    {% for item in evidence_list %}
+    <tr>
+        <td>{{ item.evidence_name }}</td>
+        <td>{{ item.crime.crime_number }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{{ item.sha256_hash }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No evidence found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<button class="no-print" onclick="window.print()">Print Report</button>
+
+<br><br>
+<a href="{% url 'police_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

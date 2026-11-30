@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register Crime</title>
+
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: #17243a;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Register a Crime</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <label for="crime_number">Crime Number</label>
+        <input id="crime_number" type="text" name="crime_number"
+               value="{{ values.crime_number|default:'' }}" required>
+
+        <label for="title">Case Title</label>
+        <input id="title" type="text" name="title"
+               value="{{ values.title|default:'' }}" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description"
+                  rows="4" required>{{ values.description|default:'' }}</textarea>
+
+        <label for="location">Location</label>
+        <input id="location" type="text" name="location"
+               value="{{ values.location|default:'' }}" required>
+
+        <button type="submit">Register Crime</button>
+    </form>
+
+    <p>
+        <a href="{% url 'view_crimes' %}">Back to Crime Records</a>
+    </p>
+
+</div>
+</body>
+</html>

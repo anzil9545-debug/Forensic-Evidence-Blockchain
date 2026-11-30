@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <title>Verify Blockchain</title>
+
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .block {
+            background: #17243a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .valid {
+            color: #4ade80;
+        }
+
+        .invalid {
+            color: #f87171;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Blockchain Verification</h2>
+
+    {% if chain_valid %}
+        <h3 class="valid">Blockchain is valid!</h3>
+    {% else %}
+        <h3 class="invalid">Blockchain has been tampered with!</h3>
+    {% endif %}
+
+    {% for item in results %}
+
+        <div class="block">
+
+            <h3>Block {{ item.block.block_index }}</h3>
+
+            {% if item.valid %}
+                <p class="valid">Valid Block</p>
+            {% else %}
+                <p class="invalid">Invalid Block</p>
+
+                {% for error in item.errors %}
+                    <p class="invalid">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No blockchain blocks available.</p>
+
+    {% endfor %}
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</div>
+
+</body>
+</html>

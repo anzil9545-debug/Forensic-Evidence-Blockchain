@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <title>Staff Profile</title>
+    <style>
+        body { background:#0b1120; color:white; font-family:Arial; padding:30px; }
+        .container { max-width:500px; margin:auto; background:#17243a; padding:25px; border-radius:10px; }
+        input { width:100%; padding:10px; margin:10px 0; box-sizing:border-box; }
+        button { padding:10px; background:#0284c7; color:white; border:0; }
+        a { color:#38bdf8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>My Profile</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>First Name</label>
+        <input type="text" name="first_name" value="{{ request.user.first_name }}">
+
+        <label>Last Name</label>
+        <input type="text" name="last_name" value="{{ request.user.last_name }}">
+
+        <label>Phone Number</label>
+        <input type="text" name="phone" value="{{ profile.phone }}">
+
+        <button type="submit">Save Profile</button>
+    </form>
+
+    <p><a href="{% url 'staff_dashboard' %}">Back to Dashboard</a></p>
+</div>
+</body>
+</html>

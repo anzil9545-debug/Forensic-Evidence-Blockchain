@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Add Police Station</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Add Police Station</h2>
+
+<p style="color:#f87171">{{ error }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <p>Station Name</p>
+    <input name="name" required>
+
+    <p>Station Code</p>
+    <input name="station_code" required>
+
+    <p>Address</p>
+    <textarea name="address" required></textarea>
+
+    <p>Contact Number</p>
+    <input name="contact_number" required>
+
+    <br><br>
+    <button type="submit">Save Station</button>
+</form>
+
+<a href="{% url 'manage_stations' %}">Back</a>
+</body>
+</html>

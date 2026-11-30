@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3"><title>Police Stations</title></head>
+<body style="background:#0b1120;color:white;font-family:Arial;padding:30px">
+<h2>Police Station Management</h2>
+
+<a href="{% url 'add_station' %}">Add Police Station</a>
+
+{% for station in stations %}
+<div style="background:#17243a;padding:20px;margin:15px 0">
+    <h3>{{ station.name }}</h3>
+    <p>Code: {{ station.station_code }}</p>
+    <p>Address: {{ station.address }}</p>
+    <p>Contact: {{ station.contact_number }}</p>
+</div>
+{% empty %}
+<p>No police stations found.</p>
+{% endfor %}
+
+<a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+</body>
+</html>

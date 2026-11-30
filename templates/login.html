@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Forensic Blockchain</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background: #17243a;
+            padding: 40px;
+            width: 320px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            box-sizing: border-box;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #f87171;
+            text-align: center;
+        }
+
+        a {
+            color: #38bdf8;
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-box">
+        <h2>Forensic Blockchain</h2>
+        <h3>Login</h3>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            <input type="text" name="username"
+                   placeholder="Enter Username" required>
+
+            <input type="password" name="password"
+                   placeholder="Enter Password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="/">Back to Home</a>
+            <a href="{% url 'register_court' %}">Register Court</a>
+            <a href="{% url 'register_police' %}">Register Police</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-3">
+    <meta charset="UTF-8">
+    <title>Blockchain Records</title>
+
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        .block {
+            background: #17243a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .hash {
+            color: #38bdf8;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Blockchain Records</h2>
+
+    {% for block in blocks %}
+
+        <div class="block">
+
+            <h3>Block {{ block.block_index }}</h3>
+
+            <p>
+                <b>Evidence:</b>
+                {{ block.evidence.evidence_name }}
+            </p>
+
+            <p>
+                <b>Crime Number:</b>
+                {{ block.evidence.crime.crime_number }}
+            </p>
+
+            <p>
+                <b>Evidence Hash:</b>
+                <span class="hash">{{ block.data_hash }}</span>
+            </p>
+
+            <p>
+                <b>Previous Hash:</b>
+                <span class="hash">{{ block.previous_hash }}</span>
+            </p>
+
+            <p>
+                <b>Block Hash:</b>
+                <span class="hash">{{ block.block_hash }}</span>
+            </p>
+
+            <p>
+                <b>Created At:</b>
+                {{ block.created_at }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p>No blockchain records available.</p>
+
+    {% endfor %}
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</div>
+
+</body>
+</html>
