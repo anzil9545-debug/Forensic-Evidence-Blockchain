@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Forensic Blockchain</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-8">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -77,8 +77,8 @@
             <input type="text" name="username"
                    placeholder="Enter Username" required>
 
-            <input type="password" name="password"
-                   placeholder="Enter Password" required>
+            <input id="password" type="password" name="password"
+                   placeholder="Enter Password" autocomplete="current-password" required>
 
             <button type="submit">Login</button>
         </form>
@@ -86,13 +86,7 @@
         <div class="login-links">
             <a class="btn" href="{% url 'home' %}">Back to Home</a>
         </div>
-        <hr>
-        <h3>New account?</h3>
-        <div class="registration-links">
-            <a class="btn" href="{% url 'register_court' %}">Register Court</a>
-            <a class="btn" href="{% url 'register_police' %}">Register Police</a>
-            <a class="btn" href="{% url 'register_staff' %}">Register Staff</a>
-        </div>
+        <p style="text-align:center;margin-top:16px"><a href="{% url 'forgot_password' %}">Forgot password?</a></p>
     </div>
 </body>
 </html>

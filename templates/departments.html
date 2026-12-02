@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose Login - Forensic Evidence</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-8">
+</head>
+<body>
+<main class="page-shell">
+    <header class="topbar">
+        <div>
+            <p class="tagline">FORENSIC EVIDENCE SYSTEM</p>
+            <h1>Choose Your Department</h1>
+            <p>Select your department to sign in or request an account.</p>
+        </div>
+        <a class="btn" href="{% url 'home' %}">Back to Home</a>
+    </header>
+    <div class="module-container">
+        <section class="module-card">
+            <h2>Court</h2>
+            <p>Access Court evidence requests and approved records.</p>
+            <a class="btn" href="{% url 'court_login' %}">Login</a>
+        </section>
+        <section class="module-card">
+            <h2>Police</h2>
+            <p>Access station cases, evidence, and reports.</p>
+            <a class="btn" href="{% url 'police_login' %}">Login</a>
+        </section>
+        <section class="module-card">
+            <h2>Staff</h2>
+            <p>Access assigned cases and evidence tasks.</p>
+            <a class="btn" href="{% url 'staff_login' %}">Login</a>
+        </section>
+    </div>
+</main>
+</body>
+</html>

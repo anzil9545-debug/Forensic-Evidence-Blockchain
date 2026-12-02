@@ -19,7 +19,7 @@
             <h2 class="hover-wave" aria-label="Forensic Blockchain"><span class="wave-word">FORENSIC</span><span class="wave-word">BLOCKCHAIN</span></h2>
         </a>
         <div>
-            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'departments' %}">User Login</a>
             <a href="{% url 'admin_login' %}">Admin Login</a>
         </div>
     </nav>
@@ -74,7 +74,7 @@
                     <img class="module-logo" src="{% static 'images/module-court.svg' %}" width="32" height="32" alt="">
                     <span class="wave-word">Court</span>
                 </h3>
-                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'court_login' %}">Login</a>
             </div>
 
             <div class="module-card">
@@ -82,7 +82,7 @@
                     <img class="module-logo" src="{% static 'images/module-staff.svg' %}" width="32" height="32" alt="">
                     <span class="wave-word">Staff</span>
                 </h3>
-                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'staff_login' %}">Login</a>
             </div>
 
             <div class="module-card">
@@ -90,7 +90,7 @@
                     <img class="module-logo" src="{% static 'images/module-police.svg' %}" width="32" height="32" alt="">
                     <span class="wave-word">Police</span><span class="wave-word">Station</span>
                 </h3>
-                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'police_login' %}">Login</a>
             </div>
 
         </div>

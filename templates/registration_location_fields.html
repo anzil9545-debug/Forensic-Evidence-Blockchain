@@ -1,0 +1,29 @@
+<fieldset class="registration-location">
+    <legend>Office address</legend>
+    <label for="building">Building</label>
+    <input id="building" type="text" name="building" maxlength="150" value="{{ values.building }}">
+    <label for="department">Department</label>
+    <input id="department" type="text" name="department" maxlength="150" value="{{ values.department }}">
+    <label for="area">Area</label>
+    <input id="area" type="text" name="area" maxlength="150" value="{{ values.area }}">
+    <label for="street">Street</label>
+    <input id="street" type="text" name="street" maxlength="150" value="{{ values.street }}" required>
+    <label for="village">Village</label>
+    <input id="village" type="text" name="village" maxlength="150" value="{{ values.village }}">
+    <label for="landmark">Landmark</label>
+    <input id="landmark" type="text" name="landmark" maxlength="200" value="{{ values.landmark }}">
+    <label for="city">City / town</label>
+    <input id="city" type="text" name="city" maxlength="100" value="{{ values.city }}" required>
+    <label for="pincode">PIN / postal code</label>
+    <input id="pincode" type="text" name="pincode" maxlength="20" value="{{ values.pincode }}" autocomplete="postal-code" required>
+
+    <label for="latitude">Latitude (optional)</label>
+    <input id="latitude" type="number" name="latitude" min="-90" max="90" step="any" value="{{ values.latitude }}">
+    <label for="longitude">Longitude (optional)</label>
+    <input id="longitude" type="number" name="longitude" min="-180" max="180" step="any" value="{{ values.longitude }}">
+    <button id="use-current-location" type="button">Use Current Location</button>
+    <p id="location-status" class="location-status" role="status" aria-live="polite">
+        Location access is optional. Allow access to fill coordinates, or open Maps, select a pin, and enter its coordinates manually.
+    </p>
+    <a id="location-map" class="btn location-map" href="https://maps.google.com/?q=Current%20Location">Open Maps to choose a location</a>
+</fieldset>

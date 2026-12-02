@@ -1,0 +1,30 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.forensic.evidence"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.forensic.evidence"
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName "1.0"
+    }
+
+    flavorDimensions += "interface"
+    productFlavors {
+        admin {
+            dimension "interface"
+            applicationIdSuffix ".admin"
+            resValue "string", "app_name", "Forensic Admin"
+        }
+        departments {
+            dimension "interface"
+            applicationIdSuffix ".departments"
+            resValue "string", "app_name", "Forensic Evidence"
+        }
+    }
+}

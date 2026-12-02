@@ -1,5 +1,6 @@
 import hashlib
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from django.contrib import messages
@@ -33,6 +34,14 @@ from .ai import LocalAIError, LocalAIUnavailable, generate_local_text
 
 def home(request):
     return render(request, 'home.html')
+
+
+def departments(request):
+    return render(request, 'departments.html')
+
+
+def forgot_password(request):
+    return render(request, 'forgot_password.html')
 
 
 
@@ -114,6 +123,64 @@ def user_login(request):
     return render(request, 'login.html', {'error': error})
 
 
+def role_login(request, role):
+    role_names = dict(UserProfile.ROLE_CHOICES)
+    if role not in ('court', 'police', 'staff'):
+        raise Http404
+
+    error = ''
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None and not user.is_superuser:
+            profile = UserProfile.objects.filter(user=user).first()
+            if profile and profile.role == role:
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    login(request, user)
+                    return redirect(next_url)
+
+                login(request, user)
+                return redirect({
+                    'court': 'court_dashboard',
+                    'police': 'police_dashboard',
+                    'staff': 'staff_dashboard',
+                }[role])
+
+        pending_user = User.objects.filter(
+            username=username,
+            is_active=False,
+        ).first()
+        registration = (
+            RegistrationRequest.objects.filter(user=pending_user, role=role).first()
+            if pending_user and pending_user.check_password(password)
+            else None
+        )
+        if registration and registration.status == 'pending':
+            error = 'Your account is waiting for administrator approval.'
+        elif registration and registration.status == 'rejected':
+            error = 'Your registration was not approved. Contact the administrator.'
+        else:
+            error = f'Invalid {role_names[role].lower()} username or password.'
+
+    return render(request, 'role_login.html', {
+        'role': role,
+        'role_name': role_names[role],
+        'error': error,
+        'register_url': {
+            'court': 'register_court',
+            'police': 'register_police',
+            'staff': 'register_staff',
+        }[role],
+    })
+
+
 def admin_login(request):
     error = ''
 
@@ -152,10 +219,25 @@ def register_account(request, role):
     if request.user.is_authenticated:
         return redirect('home')
 
-    values = {
-        field: request.POST.get(field, '').strip()
-        for field in ('full_name', 'email', 'phone', 'username', 'organization')
-    }
+    form_fields = (
+        'full_name',
+        'email',
+        'phone',
+        'username',
+        'organization',
+        'position',
+        'building',
+        'department',
+        'area',
+        'street',
+        'village',
+        'landmark',
+        'city',
+        'pincode',
+        'latitude',
+        'longitude',
+    )
+    values = {field: request.POST.get(field, '').strip() for field in form_fields}
     error = ''
     stations = PoliceStation.objects.order_by('name') if role == 'police' else []
     station = None
@@ -168,8 +250,17 @@ def register_account(request, role):
         if role == 'police' and station_id.isdecimal():
             station = PoliceStation.objects.filter(pk=int(station_id)).first()
 
-        if not all(values[field] for field in ('full_name', 'email', 'phone', 'username')):
-            error = 'Please fill in your name, email, phone, and username.'
+        if not all(values[field] for field in (
+            'full_name',
+            'email',
+            'phone',
+            'username',
+            'position',
+            'street',
+            'city',
+            'pincode',
+        )):
+            error = 'Please fill in your name, email, phone, username, position, street, city, and pincode.'
         else:
             try:
                 validate_email(values['email'])
@@ -186,9 +277,24 @@ def register_account(request, role):
             error = 'Username must be 150 characters or fewer.'
         elif not error and len(values['organization']) > 150:
             error = 'Organization name must be 150 characters or fewer.'
+        elif not error and any(
+            len(values[field]) > limit
+            for field, limit in (
+                ('position', 150),
+                ('building', 150),
+                ('department', 150),
+                ('area', 150),
+                ('street', 150),
+                ('village', 150),
+                ('landmark', 200),
+                ('city', 100),
+                ('pincode', 20),
+            )
+        ):
+            error = 'Please check the length of the position or address fields.'
 
         if not error and role in ('court', 'staff') and not values['organization']:
-            error = 'Please enter your court or organization name.'
+            error = 'Please enter your court or office name.'
         elif not error and role == 'police' and station is None:
             error = 'Please select a police station.'
         elif not error and not password:
@@ -199,6 +305,29 @@ def register_account(request, role):
             error = 'Password must be at least 8 characters.'
         elif not error and User.objects.filter(username=values['username']).exists():
             error = 'This username is already in use.'
+
+        if not error:
+            has_latitude = bool(values['latitude'])
+            has_longitude = bool(values['longitude'])
+            if has_latitude != has_longitude:
+                error = 'Please provide both location coordinates or leave both blank.'
+            elif has_latitude:
+                try:
+                    values['latitude'] = Decimal(values['latitude']).quantize(
+                        Decimal('0.000001')
+                    )
+                    values['longitude'] = Decimal(values['longitude']).quantize(
+                        Decimal('0.000001')
+                    )
+                except InvalidOperation:
+                    error = 'The current location coordinates are invalid.'
+                else:
+                    if not values['latitude'].is_finite() or not values['longitude'].is_finite():
+                        error = 'The current location coordinates are invalid.'
+                    elif not -90 <= values['latitude'] <= 90:
+                        error = 'The latitude must be between -90 and 90.'
+                    elif not -180 <= values['longitude'] <= 180:
+                        error = 'The longitude must be between -180 and 180.'
 
         if not error:
             with transaction.atomic():
@@ -219,9 +348,25 @@ def register_account(request, role):
                     user=user,
                     role=role,
                     organization=values['organization'],
+                    position=values['position'],
+                    building=values['building'],
+                    department=values['department'],
+                    area=values['area'],
+                    street=values['street'],
+                    village=values['village'],
+                    landmark=values['landmark'],
+                    city=values['city'],
+                    pincode=values['pincode'],
+                    latitude=values['latitude'] or None,
+                    longitude=values['longitude'] or None,
                 )
             return render(request, 'registration_submitted.html', {
                 'role_name': role_names[role],
+                'login_url': {
+                    'court': 'court_login',
+                    'police': 'police_login',
+                    'staff': 'staff_login',
+                }[role],
             })
 
     return render(request, template, {
@@ -805,6 +950,50 @@ def admin_dashboard(request):
     }
 
     return render(request, 'admin_dashboard.html', context)
+
+
+@login_required(login_url='admin_login')
+def reset_account_passwords(request):
+    if not is_admin_user(request.user):
+        return redirect('home')
+
+    error = ''
+    if request.method == 'POST':
+        profile_id = request.POST.get('profile')
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        profile = get_object_or_404(
+            UserProfile.objects.select_related('user'),
+            pk=profile_id,
+            role__in=('court', 'police', 'staff'),
+            user__is_active=True,
+        )
+
+        if len(password) < 8:
+            error = 'Temporary password must be at least 8 characters.'
+        elif password != confirm_password:
+            error = 'The passwords do not match.'
+        else:
+            profile.user.set_password(password)
+            profile.user.save(update_fields=['password'])
+            messages.success(
+                request,
+                f'Password reset for {profile.user.username}. '
+                'Share the temporary password with the verified user securely.'
+            )
+            return redirect('reset_account_passwords')
+
+    profiles = UserProfile.objects.filter(
+        role__in=('court', 'police', 'staff'),
+        user__is_active=True,
+    ).select_related('user', 'police_station').order_by(
+        'role',
+        'user__username',
+    )
+    return render(request, 'reset_account_passwords.html', {
+        'profiles': profiles,
+        'error': error,
+    })
 
 
 @login_required(login_url='admin_login')

@@ -5,7 +5,7 @@
     {% load static %}
     <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261202-2">
 </head>
 <body>
 <div class="container">
@@ -22,13 +22,14 @@
     </div>
 
     <h3>Management</h3>
-    <div class="action-grid">
+    <div class="action-grid admin-actions">
         <a class="btn" href="{% url 'manage_staff' %}">Manage Staff</a>
         <a class="btn" href="{% url 'manage_police' %}">Registered Police</a>
         <a class="btn" href="{% url 'add_staff' %}">Add Staff</a>
         <a class="btn" href="{% url 'manage_stations' %}">Police Stations</a>
         <a class="btn" href="{% url 'add_station' %}">Add Station</a>
         <a class="btn" href="{% url 'assign_staff' %}">Assign Staff</a>
+        <a class="btn" href="{% url 'reset_account_passwords' %}">Reset User Password</a>
         <a class="btn" href="{% url 'manage_registrations' %}">Review Registrations ({{ pending_registrations }})</a>
         <a class="btn" href="{% url 'manage_court_requests' %}">Court Requests</a>
         <a class="btn" href="{% url 'blockchain_records' %}">Blockchain</a>

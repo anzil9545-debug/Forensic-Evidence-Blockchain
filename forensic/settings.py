@@ -26,7 +26,12 @@ SECRET_KEY = 'django-insecure-*9i$f9y9=@er9l1jb+fnboi&a*yzxlsi2$)21qe4$$g2$hncmt
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+LAN_SERVER_IP = os.environ.get('FORENSIC_LAN_IP', '').strip()
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = []
+if LAN_SERVER_IP:
+    ALLOWED_HOSTS.append(LAN_SERVER_IP)
+    CSRF_TRUSTED_ORIGINS.append(f'http://{LAN_SERVER_IP}:8000')
 
 
 # Application definition

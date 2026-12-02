@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account Registration Requests</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261202-1">
 </head>
 <body>
 <main class="page-shell">
@@ -33,7 +33,9 @@
                     <th>Applicant</th>
                     <th>Requested role</th>
                     <th>Contact</th>
-                    <th>Station / organization</th>
+                    <th>Station / court / office</th>
+                    <th>Position</th>
+                    <th>Office address and map</th>
                     <th>Submitted</th>
                     <th>Status</th>
                     <th>Admin action</th>
@@ -55,8 +57,23 @@
                         {% if item.user.userprofile.police_station %}
                             {{ item.user.userprofile.police_station.name }}
                             ({{ item.user.userprofile.police_station.station_code }})
+                            {% if item.organization %}<br>Office: {{ item.organization }}{% endif %}
                         {% else %}
                             {{ item.organization|default:"Not provided" }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.position|default:"Not provided" }}</td>
+                    <td>
+                        {% if item.building %}{{ item.building }}<br>{% endif %}
+                        {% if item.department %}Department: {{ item.department }}<br>{% endif %}
+                        {% if item.area %}Area: {{ item.area }}<br>{% endif %}
+                        {% if item.street %}{{ item.street }}<br>{% endif %}
+                        {% if item.village %}Village: {{ item.village }}<br>{% endif %}
+                        {% if item.landmark %}Landmark: {{ item.landmark }}<br>{% endif %}
+                        {% if item.city %}{{ item.city }}{% endif %}
+                        {% if item.pincode %}, {{ item.pincode }}{% endif %}
+                        {% if item.latitude and item.longitude %}
+                            <br><a href="https://maps.google.com/?q={{ item.latitude }},{{ item.longitude }}">Open location in Maps</a>
                         {% endif %}
                     </td>
                     <td>{{ item.submitted_at|date:"Y-m-d H:i" }}</td>
@@ -81,7 +98,7 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="7">No registration requests have been submitted.</td></tr>
+                <tr><td colspan="9">No registration requests have been submitted.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

@@ -4,8 +4,13 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('departments/', views.departments, name='departments'),
     path('login/', views.user_login, name='login'),
+    path('login/court/', views.role_login, {'role': 'court'}, name='court_login'),
+    path('login/police/', views.role_login, {'role': 'police'}, name='police_login'),
+    path('login/staff/', views.role_login, {'role': 'staff'}, name='staff_login'),
     path('system-admin/login/', views.admin_login, name='admin_login'),
+    path('forgot-password/', views.forgot_password, name='forgot_password'),
     path('register/court/', views.register_court, name='register_court'),
     path('register/police/', views.register_police, name='register_police'),
     path('register/staff/', views.register_staff, name='register_staff'),
@@ -36,6 +41,7 @@ urlpatterns = [
 
 
     path('system-admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('system-admin/reset-passwords/', views.reset_account_passwords, name='reset_account_passwords'),
     path('system-admin/registrations/', views.manage_registrations, name='manage_registrations'),
     path('system-admin/review-registration/<int:request_id>/', views.review_registration, name='review_registration'),
     path('system-admin/staff/', views.manage_staff, name='manage_staff'),

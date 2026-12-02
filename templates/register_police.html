@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Police Account Request</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261202-1">
 </head>
 <body>
 <main class="card auth-card">
@@ -32,6 +32,11 @@
         {% if not stations %}
             <p class="error">No stations are available yet. An administrator must add one before Police registration.</p>
         {% endif %}
+        <label for="organization">Police office / unit (optional)</label>
+        <input id="organization" type="text" name="organization" maxlength="150" value="{{ values.organization }}">
+        <label for="position">Your position / rank at the station</label>
+        <input id="position" type="text" name="position" maxlength="150" value="{{ values.position }}" required>
+        {% include "registration_location_fields.html" %}
         <label for="username">Username</label>
         <input id="username" type="text" name="username" maxlength="150" value="{{ values.username }}" autocomplete="username" required>
         <label for="password">Password (at least 8 characters)</label>
@@ -42,5 +47,6 @@
     </form>
     <div class="auth-footer"><a class="btn" href="{% url 'home' %}">Back to Home</a></div>
 </main>
+<script src="{% static 'js/registration-location.js' %}" defer></script>
 </body>
 </html>

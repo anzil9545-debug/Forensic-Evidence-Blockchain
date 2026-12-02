@@ -120,6 +120,8 @@ footer { display: grid; justify-items: center; gap: 9px; text-align: center; pad
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .card { padding: 20px; animation: rise .5s ease-out both; }
 .action-grid { margin: 18px 0; }
+.admin-actions { display: grid; grid-template-columns: 1fr; }
+.admin-actions .btn { width: 100%; justify-content: flex-start; }
 input, textarea, select {
     width: 100%; padding: 12px; margin: 8px 0 14px; box-sizing: border-box;
     border: 1px solid var(--border); border-radius: 8px; background: #0d1929; color: var(--text);
@@ -157,10 +159,24 @@ body p:has(> a) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px
 .auth-intro, .auth-card > p { margin: 8px 0 18px; color: var(--muted); line-height: 1.6; }
 .auth-card form { margin-top: 18px; }
 .auth-card button { width: 100%; margin-top: 12px; }
+.registration-location {
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.registration-location legend { padding: 0 8px; color: var(--accent); font-weight: 700; }
+.registration-location .location-status { margin: 10px 0; color: var(--muted); line-height: 1.5; }
+.registration-location .location-map { width: 100%; margin-top: 8px; }
+.registration-location [hidden] { display: none !important; }
 .auth-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .registration-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .registration-links .btn { width: 100%; padding-inline: 8px; text-align: center; }
 .success-message { color: #bbf7d0 !important; }
+.new-user-label { margin: 20px 0 8px; text-align: center; color: var(--muted); font-weight: 700; }
+.register-button { width: 100%; }
+.forgot-password-link { margin: 14px 0 0; text-align: center; }
+.admin-password-reset { width: min(660px, calc(100% - 32px)); margin: 32px auto; padding: 28px; }
 body[style] {
     background:
         radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.12), transparent 26rem),

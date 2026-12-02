@@ -31,12 +31,41 @@ class PublicRegistrationTests(TestCase):
             contact_number='1234567890'
         )
 
+    def test_registration_forms_collect_position_address_and_optional_location(self):
+        for route_name in ('register_court', 'register_police', 'register_staff'):
+            with self.subTest(role=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+                for field in (
+                    'position',
+                    'building',
+                    'department',
+                    'area',
+                    'street',
+                    'village',
+                    'landmark',
+                    'city',
+                    'pincode',
+                    'latitude',
+                    'longitude',
+                ):
+                    self.assertContains(response, f'name="{field}"')
+                self.assertContains(response, 'Use Current Location')
+                self.assertContains(response, 'Open Maps to choose a location')
+                self.assertContains(response, 'https://maps.google.com/?q=Current%20Location')
+
     def test_court_registration_waits_for_admin_approval_and_can_be_approved(self):
         response = self.client.post(reverse('register_court'), {
             'full_name': 'Court Example',
             'email': 'court@example.test',
             'phone': '1234567890',
             'organization': 'Example Court',
+            'position': 'Court Clerk',
+            'street': 'Main Street',
+            'city': 'Kozhikode',
+            'pincode': '673001',
+            'latitude': '11.258800',
+            'longitude': '75.780400',
             'username': 'court_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
@@ -44,6 +73,7 @@ class PublicRegistrationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'waiting for administrator approval')
+        self.assertContains(response, reverse('court_login'))
         user = User.objects.get(username='court_user')
         profile = UserProfile.objects.get(user=user)
         registration = RegistrationRequest.objects.get(user=user)
@@ -51,6 +81,12 @@ class PublicRegistrationTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertTrue(user.check_password('secure-pass-123'))
         self.assertEqual(registration.organization, 'Example Court')
+        self.assertEqual(registration.position, 'Court Clerk')
+        self.assertEqual(registration.street, 'Main Street')
+        self.assertEqual(registration.city, 'Kozhikode')
+        self.assertEqual(registration.pincode, '673001')
+        self.assertEqual(str(registration.latitude), '11.258800')
+        self.assertEqual(str(registration.longitude), '75.780400')
         self.assertEqual(registration.status, 'pending')
 
         login_response = self.client.post(reverse('login'), {
@@ -85,6 +121,12 @@ class PublicRegistrationTests(TestCase):
             'full_name': 'Police Example',
             'email': 'police@example.test',
             'phone': '1234567890',
+            'position': 'Inspector',
+            'street': 'Station Road',
+            'city': 'Kozhikode',
+            'pincode': '673001',
+            'latitude': '11.258800',
+            'longitude': '75.780400',
             'username': 'police_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
@@ -95,11 +137,54 @@ class PublicRegistrationTests(TestCase):
         self.assertContains(response, 'Please select a police station')
         self.assertFalse(User.objects.filter(username='police_user').exists())
 
+    def test_registration_requires_position_and_valid_location_coordinates(self):
+        incomplete_response = self.client.post(reverse('register_staff'), {
+            'full_name': 'Staff Example',
+            'email': 'staff@example.test',
+            'phone': '1234567890',
+            'organization': 'Forensic Lab',
+            'username': 'staff_user',
+            'password': 'secure-pass-123',
+            'confirm_password': 'secure-pass-123',
+        })
+        self.assertContains(
+            incomplete_response,
+            'Please fill in your name, email, phone, username, position, street, city, and pincode.',
+        )
+        self.assertFalse(User.objects.filter(username='staff_user').exists())
+
+        response = self.client.post(reverse('register_staff'), {
+            'full_name': 'Staff Example',
+            'email': 'staff@example.test',
+            'phone': '1234567890',
+            'organization': 'Forensic Lab',
+            'username': 'staff_user',
+            'password': 'secure-pass-123',
+            'confirm_password': 'secure-pass-123',
+            'position': 'Evidence Technician',
+            'street': 'Lab Road',
+            'city': 'Kozhikode',
+            'pincode': '673001',
+            'latitude': '91',
+            'longitude': '75.780400',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'The latitude must be between')
+        self.assertFalse(User.objects.filter(username='staff_user').exists())
+
     def test_police_registration_waits_for_admin_approval(self):
         response = self.client.post(reverse('register_police'), {
             'full_name': 'Police Example',
             'email': 'police@example.test',
             'phone': '1234567890',
+            'organization': 'Investigation Unit',
+            'position': 'Inspector',
+            'street': 'Station Road',
+            'city': 'Kozhikode',
+            'pincode': '673001',
+            'latitude': '11.258800',
+            'longitude': '75.780400',
             'username': 'police_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
@@ -108,6 +193,7 @@ class PublicRegistrationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'waiting for administrator approval')
+        self.assertContains(response, reverse('police_login'))
         user = User.objects.get(username='police_user')
         profile = UserProfile.objects.get(user=user)
         registration = RegistrationRequest.objects.get(user=user)
@@ -124,6 +210,13 @@ class PublicRegistrationTests(TestCase):
         self.client.force_login(admin)
         queue = self.client.get(reverse('manage_registrations'))
         self.assertContains(queue, 'Nadapuram Police Station')
+        self.assertContains(queue, 'Inspector')
+        self.assertContains(queue, 'Station Road')
+        self.assertContains(queue, 'Open location in Maps')
+        self.assertContains(
+            queue,
+            'https://maps.google.com/?q=11.258800,75.780400',
+        )
         self.client.post(reverse('review_registration', args=[registration.id]), {
             'status': 'approved',
         })
@@ -143,11 +236,21 @@ class PublicRegistrationTests(TestCase):
             'email': 'staff@example.test',
             'phone': '1234567890',
             'organization': 'Forensic Lab',
+            'position': 'Evidence Technician',
+            'building': 'Forensic Block',
+            'department': 'Evidence Unit',
+            'area': 'Medical Campus',
+            'street': 'Lab Road',
+            'village': 'Sample Village',
+            'landmark': 'Near Main Gate',
+            'city': 'Kozhikode',
+            'pincode': '673001',
             'username': 'staff_user',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
         })
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse('staff_login'))
 
         user = User.objects.get(username='staff_user')
         registration = RegistrationRequest.objects.get(user=user)
@@ -164,6 +267,10 @@ class PublicRegistrationTests(TestCase):
         self.assertContains(queue, 'Staff Example')
         self.assertContains(queue, 'staff@example.test')
         self.assertContains(queue, 'Forensic Lab')
+        self.assertContains(queue, 'Evidence Technician')
+        self.assertContains(queue, 'Forensic Block')
+        self.assertContains(queue, 'Evidence Unit')
+        self.assertContains(queue, 'Lab Road')
         self.assertNotContains(queue, user.password)
 
         self.client.post(reverse('review_registration', args=[registration.id]), {
@@ -184,6 +291,10 @@ class PublicRegistrationTests(TestCase):
             'email': 'rejected@example.test',
             'phone': '1234567890',
             'organization': 'Example Court',
+            'position': 'Court Clerk',
+            'street': 'Main Street',
+            'city': 'Kozhikode',
+            'pincode': '673001',
             'username': 'rejected_court',
             'password': 'secure-pass-123',
             'confirm_password': 'secure-pass-123',
@@ -245,23 +356,86 @@ class HomePagePresentationTests(TestCase):
         self.assertNotContains(response, 'Modules')
         self.assertContains(response, 'class="hover-wave" aria-label="Choose Your Department"')
         self.assertContains(response, '<span class="wave-word">Department</span>')
-        self.assertContains(response, 'href="/login/">Login</a>', count=4)
-        self.assertContains(response, 'href="/system-admin/login/">Login</a>')
+        self.assertContains(response, f'href="{reverse("departments")}">User Login</a>')
+        for route_name in ('court_login', 'police_login', 'staff_login'):
+            with self.subTest(role_login=route_name):
+                self.assertContains(response, reverse(route_name))
+        self.assertContains(response, f'href="{reverse("admin_login")}">Admin Login</a>')
+        self.assertContains(
+            response,
+            f'href="{reverse("court_login")}">Login</a>'
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("staff_login")}">Login</a>'
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("police_login")}">Login</a>'
+        )
         self.assertContains(response, 'Admin Login</a>')
         self.assertNotContains(response, 'Register Court')
         self.assertNotContains(response, 'Register Police')
 
-    def test_user_login_page_has_all_registration_links_in_one_place(self):
+    def test_shared_user_login_does_not_show_registration_links(self):
         response = self.client.get(reverse('login'))
-        self.assertContains(response, reverse('register_court'))
-        self.assertContains(response, reverse('register_police'))
-        self.assertContains(response, reverse('register_staff'))
+        for route_name in ('register_court', 'register_police', 'register_staff'):
+            with self.subTest(route=route_name):
+                self.assertNotContains(response, reverse(route_name))
+        self.assertNotContains(response, 'New account?')
+
+    def test_departments_page_contains_only_the_three_shared_user_roles(self):
+        response = self.client.get(reverse('departments'))
+        self.assertEqual(response.status_code, 200)
+        for role, route in (
+            ('Court', 'court_login'),
+            ('Police', 'police_login'),
+            ('Staff', 'staff_login'),
+        ):
+            with self.subTest(role=role):
+                self.assertContains(response, reverse(route))
+        self.assertNotContains(response, 'Admin Login')
+
+    def test_login_pages_have_individual_register_and_password_help_controls(self):
+        for login_route, register_route, role_label in (
+            ('court_login', 'register_court', 'Court'),
+            ('police_login', 'register_police', 'Police'),
+            ('staff_login', 'register_staff', 'Staff'),
+        ):
+            with self.subTest(role=role_label):
+                response = self.client.get(reverse(login_route))
+                self.assertContains(response, 'New user?')
+                self.assertContains(response, '>Register</a>')
+                self.assertContains(response, reverse(register_route))
+                self.assertContains(response, reverse('forgot_password'))
+                self.assertLess(
+                    response.content.index(b'register-button'),
+                    response.content.index(b'Back to Home'),
+                )
+                self.assertNotContains(response, 'data-password-toggle')
+                self.assertNotContains(response, '>Show</button>')
+                other_roles = {'Court', 'Police', 'Staff'} - {role_label}
+                for other_role in other_roles:
+                    self.assertNotContains(response, f'Register {other_role}')
+
+        admin_login = self.client.get(reverse('admin_login'))
+        self.assertNotContains(admin_login, 'data-password-toggle')
+        self.assertNotContains(admin_login, '>Show</button>')
+        self.assertContains(admin_login, reverse('forgot_password'))
+
+    def test_forgot_password_page_explains_admin_reset(self):
+        response = self.client.get(reverse('forgot_password'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Reset User Password')
+        self.assertContains(response, reverse('admin_login'))
 
     def test_registration_pages_do_not_show_back_to_login_links(self):
         for route_name in ('register_court', 'register_police', 'register_staff'):
             with self.subTest(route=route_name):
                 response = self.client.get(reverse(route_name))
                 self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, '>Show</button>')
+                self.assertNotContains(response, 'data-password-toggle')
                 self.assertNotContains(response, 'Back to Login')
                 self.assertNotContains(response, f'href="{reverse("login")}"')
 
@@ -532,6 +706,36 @@ class RolePageTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse('login')))
 
+    def test_each_role_login_shows_only_its_registration_link(self):
+        routes = (
+            ('court', 'court_login', 'register_court', 'role_court', 'court_dashboard'),
+            ('police', 'police_login', 'register_police', 'role_police', 'police_dashboard'),
+            ('staff', 'staff_login', 'register_staff', 'role_staff', 'staff_dashboard'),
+        )
+        registration_routes = ('register_court', 'register_police', 'register_staff')
+
+        for role, login_route, registration_route, username, dashboard_route in routes:
+            with self.subTest(role=role):
+                page = self.client.get(reverse(login_route))
+                self.assertEqual(page.status_code, 200)
+                self.assertContains(page, reverse(registration_route))
+                for other_registration in set(registration_routes) - {registration_route}:
+                    self.assertNotContains(page, reverse(other_registration))
+
+                response = self.client.post(reverse(login_route), {
+                    'username': username,
+                    'password': 'secure-pass-123',
+                })
+                self.assertRedirects(response, reverse(dashboard_route))
+                self.client.logout()
+
+        wrong_role_response = self.client.post(reverse('court_login'), {
+            'username': 'role_police',
+            'password': 'secure-pass-123',
+        })
+        self.assertEqual(wrong_role_response.status_code, 200)
+        self.assertContains(wrong_role_response, 'Invalid court username or password')
+
     def test_superuser_must_use_the_separate_admin_login(self):
         response = self.client.post(reverse('login'), {
             'username': 'role_admin',
@@ -567,7 +771,46 @@ class RolePageTests(TestCase):
             'password': 'secure-pass-123',
         })
         self.assertRedirects(response, reverse('admin_dashboard'))
-        self.assertEqual(self.client.get(reverse('admin_dashboard')).status_code, 200)
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, 'class="action-grid admin-actions"')
+        self.assertLess(
+            dashboard.content.index(b'Manage Staff'),
+            dashboard.content.index(b'Register'),
+        )
+
+    def test_admin_can_reset_active_user_password(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('reset_account_passwords'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, '>Show</button>')
+        self.assertNotContains(response, 'data-password-toggle')
+
+        response = self.client.post(reverse('reset_account_passwords'), {
+            'profile': self.court.userprofile.id,
+            'password': 'new-temporary-123',
+            'confirm_password': 'does-not-match',
+        })
+        self.assertContains(response, 'The passwords do not match')
+        self.court.refresh_from_db()
+        self.assertTrue(self.court.check_password('secure-pass-123'))
+
+        response = self.client.post(reverse('reset_account_passwords'), {
+            'profile': self.court.userprofile.id,
+            'password': 'new-temporary-123',
+            'confirm_password': 'new-temporary-123',
+        })
+        self.assertRedirects(response, reverse('reset_account_passwords'))
+        self.assertNotIn('new-temporary-123'.encode(), response.content)
+        self.court.refresh_from_db()
+        self.assertTrue(self.court.check_password('new-temporary-123'))
+
+        self.client.logout()
+        response = self.client.post(reverse('court_login'), {
+            'username': 'role_court',
+            'password': 'new-temporary-123',
+        })
+        self.assertRedirects(response, reverse('court_dashboard'))
 
     def test_court_can_login_request_evidence_and_view_admin_approval(self):
         response = self.client.post(reverse('login'), {

@@ -21,9 +21,27 @@ Open `http://127.0.0.1:8000/`.
 
 The demo command creates one local account for each role, a demonstration station, and an assigned sample case. It prints newly generated passwords to the terminal once; save them securely. It never resets existing accounts. The admin demo account can also sign in at `/admin/`.
 
-Use `/login/` for Police, Staff, and Court accounts. The login page contains the one set of public registration links for Court, Police, and Staff. New registrations stay inactive until an Admin approves them from **Review Registrations** on the Admin dashboard. Admin can review the applicant's name, username, email, phone, requested role, organization or police station, and request status; passwords are stored as hashes and are never shown to Admin. This local project uses an in-app approval queue and does not send email or SMS codes.
+Use the Court, Police, and Staff Login buttons on the home page to open the matching role-specific login. Each page contains only that role's registration link. `/login/` remains a general sign-in page without registration links. Registration asks for contact details, position, court/station/office, and office address. The applicant can explicitly grant location permission to add GPS coordinates and view them in Maps; coordinates can also be entered manually. New registrations stay inactive until an Admin approves them from **Review Registrations** on the Admin dashboard. Admin can review the applicant's name, username, email, phone, requested role, organization or police station, position, office address, and submitted map coordinates; passwords are stored as hashes and are never shown to Admin. This local project uses an in-app approval queue and does not send email or SMS codes.
 
 Use `/system-admin/login/` for the separate Admin sign-in page. Admin-only pages redirect to this sign-in page when you are not logged in. After a successful login, the session stays active until you log out.
+
+## Android apps
+
+The Android project in `android/` builds two installable WebView apps that share this Django server: **Forensic Admin** opens the Admin sign-in page, while **Forensic Evidence** opens the Court/Police/Staff department selector. These apps require the Django server to keep running on the PC; they are not standalone server installations.
+
+Run `run_project.bat` on the PC and connect the phone to the same Wi-Fi. Enter the `http://...:8000` address printed by the launcher in each app. When a registrant taps **Use Current Location**, Android asks for location permission and the app fills the coordinates; **Open Maps** opens the selected point. If the phone cannot connect, allow Python through Windows Firewall on the Private network and check that both devices are on the same network.
+
+To build the debug APKs, install JDK 21, Android SDK Platform 35 and Build Tools 35.0.0, then run from the `android/` folder:
+
+```powershell
+.\gradlew.bat assembleAdminDebug assembleDepartmentsDebug
+```
+
+The outputs are `app/build/outputs/apk/admin/debug/app-admin-debug.apk` and `app/build/outputs/apk/departments/debug/app-departments-debug.apk`. Install both to use the two interfaces; they connect to the same server but keep separate app sessions.
+
+Ready-to-install copies, when built from this working project, are also placed in `android/apks/` as `Forensic_Admin.apk` and `Forensic_Evidence.apk`.
+
+For a forgotten Court, Police, or Staff password, sign in as Admin, open **Reset User Password**, select the active account, and set a temporary password of at least eight characters. Give that password to the account owner privately. Further password changes must also be handled by Admin.
 
 ## Local AI assistant
 
