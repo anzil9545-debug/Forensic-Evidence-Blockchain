@@ -1,0 +1,18 @@
+<label for="full_name">Full name</label>
+<input id="full_name" type="text" name="full_name" maxlength="150" value="{{ values.full_name }}" autocomplete="name" required>
+<label for="email">Email address</label>
+<input id="email" type="email" name="email" maxlength="254" value="{{ values.email }}" autocomplete="email" required>
+<label for="phone">Phone number</label>
+<input id="phone" type="tel" name="phone" maxlength="15" value="{{ values.phone }}" autocomplete="tel" required>
+<label for="organization">{{ organization_label }}</label>
+<input id="organization" type="text" name="organization" maxlength="150" value="{{ values.organization }}" required>
+<label for="position">Your position / rank</label>
+<input id="position" type="text" name="position" maxlength="150" value="{{ values.position }}" placeholder="For example: Inspector, Clerk, Forensic Officer" required>
+<label for="username">Username</label>
+<input id="username" type="text" name="username" maxlength="150" value="{{ values.username }}" autocomplete="username" required>
+<label for="password">Password (at least 8 characters)</label>
+<input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+<label for="confirm_password">Confirm password</label>
+<input id="confirm_password" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+
+{% include "registration_location_fields.html" %}

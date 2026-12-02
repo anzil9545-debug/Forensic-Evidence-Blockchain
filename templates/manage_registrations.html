@@ -33,9 +33,8 @@
                     <th>Applicant</th>
                     <th>Requested role</th>
                     <th>Contact</th>
-                    <th>Station / court / office</th>
-                    <th>Position</th>
-                    <th>Office address and map</th>
+                    <th>Station / organization</th>
+                    <th>Position and office address</th>
                     <th>Submitted</th>
                     <th>Status</th>
                     <th>Admin action</th>
@@ -57,23 +56,21 @@
                         {% if item.user.userprofile.police_station %}
                             {{ item.user.userprofile.police_station.name }}
                             ({{ item.user.userprofile.police_station.station_code }})
-                            {% if item.organization %}<br>Office: {{ item.organization }}{% endif %}
-                        {% else %}
-                            {{ item.organization|default:"Not provided" }}
                         {% endif %}
+                        {{ item.organization|default:"Not provided" }}
                     </td>
-                    <td>{{ item.position|default:"Not provided" }}</td>
                     <td>
-                        {% if item.building %}{{ item.building }}<br>{% endif %}
-                        {% if item.department %}Department: {{ item.department }}<br>{% endif %}
-                        {% if item.area %}Area: {{ item.area }}<br>{% endif %}
-                        {% if item.street %}{{ item.street }}<br>{% endif %}
-                        {% if item.village %}Village: {{ item.village }}<br>{% endif %}
-                        {% if item.landmark %}Landmark: {{ item.landmark }}<br>{% endif %}
-                        {% if item.city %}{{ item.city }}{% endif %}
-                        {% if item.pincode %}, {{ item.pincode }}{% endif %}
-                        {% if item.latitude and item.longitude %}
-                            <br><a href="https://maps.google.com/?q={{ item.latitude }},{{ item.longitude }}">Open location in Maps</a>
+                        <strong>{{ item.position|default:"Position not provided" }}</strong><br>
+                        {% if item.building %}{{ item.building }}, {% endif %}
+                        {% if item.department %}{{ item.department }}, {% endif %}
+                        {% if item.area %}{{ item.area }}, {% endif %}
+                        {% if item.street %}{{ item.street }}, {% endif %}
+                        {% if item.village %}{{ item.village }}, {% endif %}
+                        {% if item.landmark %}Near {{ item.landmark }}, {% endif %}
+                        {{ item.city }}{% if item.pincode %} - {{ item.pincode }}{% endif %}
+                        {% if item.latitude != None and item.longitude != None %}
+                            <br><a href="https://www.google.com/maps/search/?api=1&amp;query={{ item.latitude }},{{ item.longitude }}" target="_blank" rel="noopener noreferrer">Open saved map location</a>
+                            <br><small>{{ item.latitude }}, {{ item.longitude }}</small>
                         {% endif %}
                     </td>
                     <td>{{ item.submitted_at|date:"Y-m-d H:i" }}</td>
@@ -98,7 +95,7 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="9">No registration requests have been submitted.</td></tr>
+                <tr><td colspan="8">No registration requests have been submitted.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

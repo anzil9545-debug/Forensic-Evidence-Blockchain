@@ -5,7 +5,7 @@
     {% load static %}
     <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261202-2">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-8">
 </head>
 <body>
 <div class="container">
@@ -22,7 +22,7 @@
     </div>
 
     <h3>Management</h3>
-    <div class="action-grid admin-actions">
+    <div class="action-grid">
         <a class="btn" href="{% url 'manage_staff' %}">Manage Staff</a>
         <a class="btn" href="{% url 'manage_police' %}">Registered Police</a>
         <a class="btn" href="{% url 'add_staff' %}">Add Staff</a>

@@ -219,25 +219,27 @@ def register_account(request, role):
     if request.user.is_authenticated:
         return redirect('home')
 
-    form_fields = (
-        'full_name',
-        'email',
-        'phone',
-        'username',
-        'organization',
-        'position',
-        'building',
-        'department',
-        'area',
-        'street',
-        'village',
-        'landmark',
-        'city',
-        'pincode',
-        'latitude',
-        'longitude',
-    )
-    values = {field: request.POST.get(field, '').strip() for field in form_fields}
+    values = {
+        field: request.POST.get(field, '').strip()
+        for field in (
+            'full_name',
+            'email',
+            'phone',
+            'username',
+            'organization',
+            'position',
+            'building',
+            'department',
+            'area',
+            'street',
+            'village',
+            'landmark',
+            'city',
+            'pincode',
+            'latitude',
+            'longitude',
+        )
+    }
     error = ''
     stations = PoliceStation.objects.order_by('name') if role == 'police' else []
     station = None
@@ -250,17 +252,20 @@ def register_account(request, role):
         if role == 'police' and station_id.isdecimal():
             station = PoliceStation.objects.filter(pk=int(station_id)).first()
 
-        if not all(values[field] for field in (
+        required_fields = (
             'full_name',
             'email',
             'phone',
             'username',
             'position',
+            'department',
+            'area',
             'street',
             'city',
             'pincode',
-        )):
-            error = 'Please fill in your name, email, phone, username, position, street, city, and pincode.'
+        )
+        if not all(values[field] for field in required_fields):
+            error = 'Please complete all required contact, position, and address fields.'
         else:
             try:
                 validate_email(values['email'])
@@ -275,26 +280,25 @@ def register_account(request, role):
             error = 'Phone number must be 15 characters or fewer.'
         elif not error and len(values['username']) > 150:
             error = 'Username must be 150 characters or fewer.'
-        elif not error and len(values['organization']) > 150:
-            error = 'Organization name must be 150 characters or fewer.'
-        elif not error and any(
-            len(values[field]) > limit
-            for field, limit in (
-                ('position', 150),
-                ('building', 150),
-                ('department', 150),
-                ('area', 150),
-                ('street', 150),
-                ('village', 150),
-                ('landmark', 200),
-                ('city', 100),
-                ('pincode', 20),
-            )
-        ):
-            error = 'Please check the length of the position or address fields.'
 
-        if not error and role in ('court', 'staff') and not values['organization']:
-            error = 'Please enter your court or office name.'
+        max_lengths = {
+            'organization': 150,
+            'position': 150,
+            'building': 150,
+            'department': 150,
+            'area': 150,
+            'street': 150,
+            'village': 150,
+            'landmark': 200,
+            'city': 100,
+            'pincode': 20,
+        }
+        for field, max_length in max_lengths.items():
+            if not error and len(values[field]) > max_length:
+                error = f'{field.replace("_", " ").capitalize()} must be {max_length} characters or fewer.'
+
+        if not error and not values['organization']:
+            error = 'Please enter your court, station office, or staff office.'
         elif not error and role == 'police' and station is None:
             error = 'Please select a police station.'
         elif not error and not password:
@@ -306,28 +310,35 @@ def register_account(request, role):
         elif not error and User.objects.filter(username=values['username']).exists():
             error = 'This username is already in use.'
 
-        if not error:
-            has_latitude = bool(values['latitude'])
-            has_longitude = bool(values['longitude'])
-            if has_latitude != has_longitude:
-                error = 'Please provide both location coordinates or leave both blank.'
-            elif has_latitude:
-                try:
-                    values['latitude'] = Decimal(values['latitude']).quantize(
-                        Decimal('0.000001')
-                    )
-                    values['longitude'] = Decimal(values['longitude']).quantize(
-                        Decimal('0.000001')
-                    )
-                except InvalidOperation:
-                    error = 'The current location coordinates are invalid.'
+        coordinates = {'latitude': None, 'longitude': None}
+        if not error and bool(values['latitude']) != bool(values['longitude']):
+            error = 'Enter both map coordinates, or leave both blank.'
+        elif not error and values['latitude'] and values['longitude']:
+            try:
+                latitude = Decimal(values['latitude'])
+                longitude = Decimal(values['longitude'])
+            except InvalidOperation:
+                error = 'Enter valid numeric map coordinates.'
+            else:
+                if (
+                    not latitude.is_finite()
+                    or not longitude.is_finite()
+                    or not Decimal('-90') <= latitude <= Decimal('90')
+                    or not Decimal('-180') <= longitude <= Decimal('180')
+                ):
+                    error = 'Latitude must be between -90 and 90 and longitude between -180 and 180.'
+                elif (
+                    len(values['latitude'].lstrip('+-').replace('.', '')) > 9
+                    or len(values['longitude'].lstrip('+-').replace('.', '')) > 10
+                    or len(values['latitude'].partition('.')[2]) > 6
+                    or len(values['longitude'].partition('.')[2]) > 6
+                ):
+                    error = 'Map coordinates can have up to six decimal places.'
                 else:
-                    if not values['latitude'].is_finite() or not values['longitude'].is_finite():
-                        error = 'The current location coordinates are invalid.'
-                    elif not -90 <= values['latitude'] <= 90:
-                        error = 'The latitude must be between -90 and 90.'
-                    elif not -180 <= values['longitude'] <= 180:
-                        error = 'The longitude must be between -180 and 180.'
+                    coordinates = {
+                        'latitude': latitude,
+                        'longitude': longitude,
+                    }
 
         if not error:
             with transaction.atomic():
@@ -357,8 +368,7 @@ def register_account(request, role):
                     landmark=values['landmark'],
                     city=values['city'],
                     pincode=values['pincode'],
-                    latitude=values['latitude'] or None,
-                    longitude=values['longitude'] or None,
+                    **coordinates,
                 )
             return render(request, 'registration_submitted.html', {
                 'role_name': role_names[role],
@@ -373,6 +383,11 @@ def register_account(request, role):
         'error': error,
         'values': values,
         'stations': stations,
+        'organization_label': {
+            'court': 'Court / office',
+            'police': 'Office / unit within the station',
+            'staff': 'Office / organization',
+        }[role],
         'role_name': role_names[role],
     })
 

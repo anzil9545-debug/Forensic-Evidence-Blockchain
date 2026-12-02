@@ -1,16 +1,15 @@
 package com.forensic.evidence;
 
+import android.app.Activity;
 import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.app.Activity;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -29,9 +28,11 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 public class MainActivity extends Activity {
     private static final String SERVER_KEY = "server_url";
-    private static final int LOCATION_PERMISSION_REQUEST = 4201;
+    private static final int LOCATION_PERMISSION_REQUEST = 41;
     private static final int NAVY = Color.rgb(7, 17, 31);
     private static final int PANEL = Color.rgb(23, 36, 58);
     private static final int BLUE = Color.rgb(2, 132, 199);
@@ -39,11 +40,11 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private WebView webView;
     private String serverUrl;
-    private boolean locationRequestActive;
-    private LocationListener pendingLocationListener;
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private LocationManager locationManager;
+    private LocationListener locationListener;
+    private final Handler locationHandler = new Handler(Looper.getMainLooper());
     private final Runnable locationTimeout = () ->
-            finishLocationRequest(null, "Location request timed out. Enter the address manually.");
+            finishLocationRequest(null);
 
     @Override
     public void onCreate(Bundle state) {
@@ -167,27 +168,24 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-        webView.addJavascriptInterface(new LocationBridge(), "AndroidLocation");
+        webView.addJavascriptInterface(new RegistrationBridge(), "ForensicLocation");
         webView.setWebChromeClient(new WebChromeClient());
         CookieManager.getInstance().setAcceptCookie(true);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri target = request.getUrl();
+                Uri base = Uri.parse(serverUrl);
+                if (isConfiguredServer(target)) {
+                    return false;
+                }
                 if (isMapsUrl(target)) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, target));
                     } catch (ActivityNotFoundException exception) {
-                        Toast.makeText(MainActivity.this, "No Maps app is available on this device.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this, "No app is available to open Maps.", Toast.LENGTH_SHORT).show();
                     }
                     return true;
-                }
-                Uri base = Uri.parse(serverUrl);
-                if (base.getHost() != null
-                        && base.getHost().equalsIgnoreCase(target.getHost())
-                        && base.getScheme().equals(target.getScheme())
-                        && base.getPort() == target.getPort()) {
-                    return false;
                 }
                 Toast.makeText(MainActivity.this, "This app only opens pages from its configured server.", Toast.LENGTH_SHORT).show();
                 return true;
@@ -198,146 +196,168 @@ public class MainActivity extends Activity {
         webView.loadUrl(serverUrl + getString(R.string.start_path));
     }
 
-    private boolean isMapsUrl(Uri uri) {
-        String host = uri.getHost();
-        return "geo".equals(uri.getScheme())
-                || "maps.google.com".equalsIgnoreCase(host)
-                || ("www.google.com".equalsIgnoreCase(host)
-                    && uri.getPath() != null
-                    && uri.getPath().startsWith("/maps"));
-    }
-
-    private final class LocationBridge {
-        @JavascriptInterface
-        public void requestCurrentLocation() {
-            runOnUiThread(() -> {
-                if (!isRegistrationPage()) {
-                    sendLocationResult(null, "Location can only be requested on a registration form.");
-                    return;
-                }
-                beginLocationRequest();
-            });
-        }
-    }
-
-    private boolean isRegistrationPage() {
-        if (webView == null || webView.getUrl() == null) {
-            return false;
-        }
-        Uri page = Uri.parse(webView.getUrl());
+    private boolean isConfiguredServer(Uri target) {
         Uri base = Uri.parse(serverUrl);
-        String path = page.getPath();
         return base.getHost() != null
-                && base.getHost().equalsIgnoreCase(page.getHost())
-                && base.getScheme().equals(page.getScheme())
-                && base.getPort() == page.getPort()
-                && ("/register/court/".equals(path)
-                    || "/register/police/".equals(path)
-                    || "/register/staff/".equals(path));
+                && base.getHost().equalsIgnoreCase(target.getHost())
+                && base.getScheme().equals(target.getScheme())
+                && base.getPort() == target.getPort();
     }
 
-    private void beginLocationRequest() {
-        if (hasLocationPermission()) {
-            requestCurrentLocation();
+    private boolean isMapsUrl(Uri target) {
+        String host = target.getHost();
+        return "https".equals(target.getScheme())
+                && (("www.google.com".equalsIgnoreCase(host)
+                        && target.getPath() != null
+                        && target.getPath().startsWith("/maps/"))
+                    || "maps.google.com".equalsIgnoreCase(host));
+    }
+
+    private void requestCurrentLocation() {
+        if (webView == null || webView.getUrl() == null
+                || !isConfiguredServer(Uri.parse(webView.getUrl()))
+                || Uri.parse(webView.getUrl()).getPath() == null
+                || !Uri.parse(webView.getUrl()).getPath().startsWith("/register/")) {
+            reportLocationError("Current location is only available on the registration form.");
             return;
         }
-        requestPermissions(
-                new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
-                LOCATION_PERMISSION_REQUEST
-        );
-    }
 
-    private boolean hasLocationPermission() {
-        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                    == PackageManager.PERMISSION_GRANTED
-                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
-                    == PackageManager.PERMISSION_GRANTED;
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                    },
+                    LOCATION_PERMISSION_REQUEST);
+            return;
+        }
+        startLocationRequest();
     }
 
     @Override
-    public void onRequestPermissionsResult(
-            int requestCode,
-            String[] permissions,
-            int[] grantResults
-    ) {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != LOCATION_PERMISSION_REQUEST) {
             return;
         }
-        if (hasLocationPermission()) {
-            requestCurrentLocation();
-        } else {
-            sendLocationResult(null, "Location permission was denied. Enter the address manually.");
+        for (int result : grantResults) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                startLocationRequest();
+                return;
+            }
         }
+        reportLocationError("Location permission was denied. Allow it in Android app settings, or enter coordinates from Maps.");
     }
 
-    private void requestCurrentLocation() {
-        LocationManager manager = (LocationManager) getSystemService(LOCATION_SERVICE);
-        if (manager == null) {
-            sendLocationResult(null, "Device location services are unavailable. Enter the address manually.");
+    private void startLocationRequest() {
+        if (locationListener != null) {
             return;
         }
-        boolean finePermission = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED;
-        String provider = finePermission && manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                ? LocationManager.GPS_PROVIDER
-                : manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                    ? LocationManager.NETWORK_PROVIDER
-                    : null;
-        if (provider == null) {
-            sendLocationResult(null, "Turn on device location services or enter the address manually.");
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (locationManager == null) {
+            reportLocationError("Location services are unavailable on this device.");
             return;
         }
 
-        locationRequestActive = true;
-        mainHandler.postDelayed(locationTimeout, 20000);
+        locationListener = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location location) {
+                finishLocationRequest(location);
+            }
+
+            @Override
+            public void onProviderEnabled(String provider) {}
+
+            @Override
+            public void onProviderDisabled(String provider) {}
+
+            @Override
+            public void onStatusChanged(String provider, int status, Bundle extras) {}
+        };
+
+        boolean requested = false;
+        boolean hasFineLocation = checkSelfPermission(
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        String[] providers = hasFineLocation
+                ? new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}
+                : new String[]{LocationManager.NETWORK_PROVIDER};
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                manager.getCurrentLocation(provider, null, getMainExecutor(), location ->
-                        finishLocationRequest(
-                                location,
-                                location == null
-                                        ? "Could not read your current location. Enter the address manually."
-                                        : null
-                        ));
-            } else {
-                pendingLocationListener = location ->
-                        finishLocationRequest(location, null);
-                manager.requestSingleUpdate(
-                        provider,
-                        pendingLocationListener,
-                        Looper.getMainLooper()
-                );
+            for (String provider : providers) {
+                if (locationManager.isProviderEnabled(provider)) {
+                    locationManager.requestLocationUpdates(
+                            provider, 0, 0, locationListener, Looper.getMainLooper());
+                    requested = true;
+                }
             }
         } catch (SecurityException exception) {
-            finishLocationRequest(null, "Location permission is required to read your current location.");
+            finishLocationRequest(null);
+            reportLocationError("Android did not grant location access. Check the app's location permission.");
+            return;
+        }
+
+        if (!requested) {
+            reportLocationError("Turn on device location services and try again.");
+            return;
+        }
+        locationHandler.removeCallbacks(locationTimeout);
+        locationHandler.postDelayed(locationTimeout, 25000);
+    }
+
+    private void finishLocationRequest(Location location) {
+        locationHandler.removeCallbacks(locationTimeout);
+        if (locationListener != null && locationManager != null) {
+            try {
+                locationManager.removeUpdates(locationListener);
+            } catch (SecurityException exception) {
+                location = null;
+            }
+        }
+        locationListener = null;
+
+        if (location == null) {
+            reportLocationError("Could not get your location. Check device location settings or enter coordinates from Maps.");
+            return;
+        }
+        String callback = String.format(
+                Locale.US,
+                "window.forensicSetLocation(%.8f,%.8f)",
+                location.getLatitude(),
+                location.getLongitude());
+        if (webView != null) {
+            webView.evaluateJavascript(callback, null);
         }
     }
 
-    private void finishLocationRequest(Location location, String error) {
-        if (!locationRequestActive) {
-            return;
+    private void reportLocationError(String message) {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.forensicLocationError(" + JSONObject.quote(message) + ")",
+                    null);
         }
-        locationRequestActive = false;
-        mainHandler.removeCallbacks(locationTimeout);
-        if (pendingLocationListener != null) {
-            LocationManager manager = (LocationManager) getSystemService(LOCATION_SERVICE);
-            manager.removeUpdates(pendingLocationListener);
-            pendingLocationListener = null;
-        }
-        sendLocationResult(location, error);
     }
 
-    private void sendLocationResult(Location location, String error) {
-        if (webView == null) {
-            return;
+    private final class RegistrationBridge {
+        @JavascriptInterface
+        public void requestCurrentLocation() {
+            runOnUiThread(MainActivity.this::requestCurrentLocation);
         }
-        String script = location == null
-                ? "window.onNativeLocationResult && window.onNativeLocationResult(NaN, NaN, "
-                    + JSONObject.quote(error) + ");"
-                : "window.onNativeLocationResult && window.onNativeLocationResult("
-                    + location.getLatitude() + ", " + location.getLongitude() + ", null);";
-        webView.post(() -> webView.evaluateJavascript(script, null));
+
+        @JavascriptInterface
+        public void openMaps(String address) {
+            runOnUiThread(() -> {
+                Uri target = Uri.parse(address);
+                if (!isMapsUrl(target)) {
+                    Toast.makeText(MainActivity.this, "Only Google Maps links can be opened.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, target));
+                } catch (ActivityNotFoundException exception) {
+                    Toast.makeText(MainActivity.this, "No app is available to open Maps.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
     @Override
