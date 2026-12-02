@@ -13,7 +13,7 @@
         const coordinates = [latitude.value.trim(), longitude.value.trim()];
         const query = coordinates.every(Boolean)
             ? coordinates.join(',')
-            : ['building', 'street', 'area', 'city', 'pincode']
+            : ['building', 'department', 'area', 'street', 'village', 'landmark', 'city', 'pincode']
                 .map((id) => document.getElementById(id)?.value.trim())
                 .filter(Boolean)
                 .join(', ');
