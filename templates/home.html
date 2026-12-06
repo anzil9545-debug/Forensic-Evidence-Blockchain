@@ -1,110 +1,75 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Forensic Evidence Using Blockchain</title>
-
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-5">
+    <title>Forensic Evidence</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261205-4">
 </head>
-
 <body>
-
-    <nav class="navbar">
-        <a class="brand-lockup" href="{% url 'home' %}" aria-label="Forensic Evidence home">
-            <img class="brand-mark" src="{% static 'images/brand-mark.svg' %}" width="38" height="38" alt="">
-            <h2 class="hover-wave" aria-label="Forensic Blockchain"><span class="wave-word">FORENSIC</span><span class="wave-word">BLOCKCHAIN</span></h2>
-        </a>
-        <div>
-            <a href="{% url 'departments' %}">User Login</a>
-            <a href="{% url 'admin_login' %}">Admin Login</a>
-        </div>
-    </nav>
-
-    <section class="hero">
-        <div class="hero-content">
-
-            <p class="tagline">SECURE DIGITAL EVIDENCE MANAGEMENT</p>
-
+<main class="landing-screen">
+    <header class="landing-header">
+        <div class="landing-copy">
+            <p class="landing-kicker"><span class="landing-live-dot"></span>SECURE FORENSIC WORKSPACE</p>
             <h1 class="hover-wave">
                 <span class="wave-word">Forensic</span>
-                <span class="wave-word">Evidence</span><br>
-                <span class="wave-word">Using</span>
-                <span class="wave-word">Blockchain</span>
+                <span class="wave-word">Evidence</span>
             </h1>
-
-            <p>
-                A secure platform for managing, tracking and
-                verifying forensic evidence using blockchain technology.
-            </p>
-
-            <a href="#modules" class="main-btn">
-                Explore Departments
-            </a>
-
+            <p class="landing-tagline">One secure workspace for every team.</p>
+            <div class="landing-metrics" aria-label="Four departments in one shared workspace">
+                <span><strong>04</strong><small>DEPARTMENTS</small></span>
+                <i aria-hidden="true"></i>
+                <span><strong>01</strong><small>SHARED WORKSPACE</small></span>
+            </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-            <img src="{% static 'images/brand-mark.svg' %}" width="160" height="160" alt="">
+        <div class="landing-visual" aria-hidden="true">
+            <span class="landing-orbit landing-orbit-one"></span>
+            <span class="landing-orbit landing-orbit-two"></span>
+            <span class="landing-orbit landing-orbit-three"></span>
+            <span class="landing-visual-node landing-visual-node-one"></span>
+            <span class="landing-visual-node landing-visual-node-two"></span>
+            <div class="landing-logo-shell">
+                <img class="landing-mark" src="{% static 'images/brand-mark.svg' %}" width="96" height="96" alt="">
+            </div>
+            <div class="landing-signal"><span></span>SECURE CASEWORK</div>
         </div>
+    </header>
+    <section class="landing-features" aria-label="Department features">
+        <article class="landing-feature">
+            <span class="landing-emblem"><img src="{% static 'images/module-admin.svg' %}" width="42" height="42" alt=""></span>
+            <div>
+                <h2><span class="module-name">Admin</span></h2>
+                <p>Approve accounts, manage stations and staff, assign cases, and review court requests.</p>
+            </div>
+            <span class="landing-index" aria-hidden="true">01</span>
+        </article>
+        <article class="landing-feature">
+            <span class="landing-emblem"><img src="{% static 'images/module-court.svg' %}" width="42" height="42" alt=""></span>
+            <div>
+                <h2><span class="module-name">Court</span></h2>
+                <p>Request evidence, access approved records, and verify evidence integrity.</p>
+            </div>
+            <span class="landing-index" aria-hidden="true">02</span>
+        </article>
+        <article class="landing-feature">
+            <span class="landing-emblem"><img src="{% static 'images/module-police.svg' %}" width="42" height="42" alt=""></span>
+            <div>
+                <h2><span class="module-name">Police</span></h2>
+                <p>Register crimes, submit evidence details, and follow case assignments.</p>
+            </div>
+            <span class="landing-index" aria-hidden="true">03</span>
+        </article>
+        <article class="landing-feature">
+            <span class="landing-emblem"><img src="{% static 'images/module-staff.svg' %}" width="42" height="42" alt=""></span>
+            <div>
+                <h2><span class="module-name">Staff</span></h2>
+                <p>Handle assigned cases, collect and verify evidence, and maintain custody records.</p>
+            </div>
+            <span class="landing-index" aria-hidden="true">04</span>
+        </article>
     </section>
-
-    <section id="modules" class="modules">
-
-        <h2 class="hover-wave" aria-label="Choose Your Department"><span class="wave-word">Choose</span> <span class="wave-word">Your</span> <span class="wave-word">Department</span></h2>
-
-        <p class="subtitle">
-            Select your department to access the system.
-        </p>
-
-        <div class="module-container">
-
-            <div class="module-card">
-                <h3 class="hover-wave" aria-label="Admin">
-                    <img class="module-logo" src="{% static 'images/module-admin.svg' %}" width="32" height="32" alt="">
-                    <span class="wave-word">Admin</span>
-                </h3>
-                <a href="{% url 'admin_login' %}">Login</a>
-            </div>
-
-            <div class="module-card">
-                <h3 class="hover-wave" aria-label="Court">
-                    <img class="module-logo" src="{% static 'images/module-court.svg' %}" width="32" height="32" alt="">
-                    <span class="wave-word">Court</span>
-                </h3>
-                <a href="{% url 'court_login' %}">Login</a>
-            </div>
-
-            <div class="module-card">
-                <h3 class="hover-wave" aria-label="Staff">
-                    <img class="module-logo" src="{% static 'images/module-staff.svg' %}" width="32" height="32" alt="">
-                    <span class="wave-word">Staff</span>
-                </h3>
-                <a href="{% url 'staff_login' %}">Login</a>
-            </div>
-
-            <div class="module-card">
-                <h3 class="hover-wave" aria-label="Police Station">
-                    <img class="module-logo" src="{% static 'images/module-police.svg' %}" width="32" height="32" alt="">
-                    <span class="wave-word">Police</span><span class="wave-word">Station</span>
-                </h3>
-                <a href="{% url 'police_login' %}">Login</a>
-            </div>
-
-        </div>
-    </section>
-
-    <section class="blockchain">
-        <h2 class="hover-wave" aria-label="Blockchain Security"><span class="wave-word">Blockchain</span><span class="wave-word">Security</span></h2>
-    </section>
-
-    <footer>
-        <img class="footer-mark" src="{% static 'images/brand-mark.svg' %}" width="30" height="30" alt="Forensic Evidence logo">
-        <p>Forensic Evidence Management System</p>
-        <p>Blockchain Technology | Digital Security</p>
-    </footer>
-
+    <a class="main-btn landing-cta" href="{% url 'departments' %}">Explore Departments</a>
+</main>
 </body>
 </html>

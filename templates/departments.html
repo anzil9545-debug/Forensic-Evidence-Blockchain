@@ -4,36 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Choose Login - Forensic Evidence</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261130-8">
+    <title>Choose Department - Forensic Evidence</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261206-2">
 </head>
 <body>
-<main class="page-shell">
-    <header class="topbar">
-        <div>
-            <p class="tagline">FORENSIC EVIDENCE SYSTEM</p>
-            <h1>Choose Your Department</h1>
-            <p>Select your department to sign in or request an account.</p>
+<main class="page-shell departments-page">
+    <a class="btn department-back" href="{% url 'home' %}"><span aria-hidden="true">&larr;</span> Back to Home</a>
+    <header class="department-hero">
+        <div class="department-hero-copy">
+            <p class="department-kicker"><span class="department-live-dot"></span>SECURE CASEWORK PORTAL</p>
+            <h1 class="hover-wave">
+                <span class="wave-word">Choose</span>
+                <span class="wave-word">Your</span>
+                <span class="wave-word">Department</span>
+            </h1>
+            <p>One secure workspace, tailored to every team.</p>
         </div>
-        <a class="btn" href="{% url 'home' %}">Back to Home</a>
+        <div class="department-hero-art" aria-hidden="true">
+            <span class="department-orbit department-orbit-one"></span>
+            <span class="department-orbit department-orbit-two"></span>
+            <div class="department-brand-core">
+                <img class="brand-mark" src="{% static 'images/brand-mark.svg' %}" width="96" height="96" alt="">
+            </div>
+            <span class="department-node department-node-one"></span>
+            <span class="department-node department-node-two"></span>
+            <div class="department-count"><strong>04</strong><span>DEPARTMENTS</span></div>
+        </div>
     </header>
-    <div class="module-container">
-        <section class="module-card">
-            <h2>Court</h2>
-            <p>Access Court evidence requests and approved records.</p>
-            <a class="btn" href="{% url 'court_login' %}">Login</a>
-        </section>
-        <section class="module-card">
-            <h2>Police</h2>
-            <p>Access station cases, evidence, and reports.</p>
-            <a class="btn" href="{% url 'police_login' %}">Login</a>
-        </section>
-        <section class="module-card">
-            <h2>Staff</h2>
-            <p>Access assigned cases and evidence tasks.</p>
-            <a class="btn" href="{% url 'staff_login' %}">Login</a>
-        </section>
-    </div>
+    <section class="module-container" aria-label="Choose a department">
+        <article class="module-card department-module">
+            <div class="module-card-top">
+                <span class="module-emblem"><img class="module-logo" src="{% static 'images/module-admin.svg' %}" width="48" height="48" alt=""></span>
+                <span class="module-index">01 <span>/ 04</span></span>
+            </div>
+            <h2 class="module-name">Admin</h2>
+            <p>Manage accounts, stations, staff, and court requests.</p>
+            <a class="btn" href="{% url 'admin_login' %}"><span>Enter Admin Workspace</span><span class="module-arrow" aria-hidden="true">&rarr;</span></a>
+        </article>
+        <article class="module-card department-module">
+            <div class="module-card-top">
+                <span class="module-emblem"><img class="module-logo" src="{% static 'images/module-court.svg' %}" width="48" height="48" alt=""></span>
+                <span class="module-index">02 <span>/ 04</span></span>
+            </div>
+            <h2 class="module-name">Court</h2>
+            <p>Request evidence, review approved records, and verify integrity.</p>
+            <a class="btn" href="{% url 'court_login' %}"><span>Enter Court Workspace</span><span class="module-arrow" aria-hidden="true">&rarr;</span></a>
+        </article>
+        <article class="module-card department-module">
+            <div class="module-card-top">
+                <span class="module-emblem"><img class="module-logo" src="{% static 'images/module-police.svg' %}" width="48" height="48" alt=""></span>
+                <span class="module-index">03 <span>/ 04</span></span>
+            </div>
+            <h2 class="module-name">Police</h2>
+            <p>Register crimes, submit evidence, and follow case assignments.</p>
+            <a class="btn" href="{% url 'police_login' %}"><span>Enter Police Workspace</span><span class="module-arrow" aria-hidden="true">&rarr;</span></a>
+        </article>
+        <article class="module-card department-module">
+            <div class="module-card-top">
+                <span class="module-emblem"><img class="module-logo" src="{% static 'images/module-staff.svg' %}" width="48" height="48" alt=""></span>
+                <span class="module-index">04 <span>/ 04</span></span>
+            </div>
+            <h2 class="module-name">Staff</h2>
+            <p>Collect and verify evidence while maintaining custody records.</p>
+            <a class="btn" href="{% url 'staff_login' %}"><span>Enter Staff Workspace</span><span class="module-arrow" aria-hidden="true">&rarr;</span></a>
+        </article>
+    </section>
 </main>
 </body>
 </html>

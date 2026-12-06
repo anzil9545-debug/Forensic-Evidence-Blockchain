@@ -285,58 +285,33 @@ class PublicRegistrationTests(TestCase):
 
 
 class HomePagePresentationTests(TestCase):
-    def test_removed_homepage_copy_and_all_original_module_logos(self):
+    def test_landing_page_shows_aligned_features_for_all_departments(self):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
-        for removed_copy in (
-            'Our system uses cryptographic hashing',
-            'Manage staff, police stations and court requests.',
-            'Request forensic evidence and view verified records.',
-            'View allocated cases and verify collected evidence.',
-            'Register crimes and submit evidence information.',
-            'Local AI Insights',
-            'Draft case summaries, reports and documentation checklists',
+        self.assertContains(response, 'brand-mark.svg')
+        self.assertContains(response, 'landing-features')
+        self.assertEqual(response.content.count(b'class="landing-feature"'), 4)
+        for label, logo, feature in (
+            ('Admin', 'module-admin.svg', 'Approve accounts'),
+            ('Court', 'module-court.svg', 'verify evidence integrity'),
+            ('Police', 'module-police.svg', 'Register crimes'),
+            ('Staff', 'module-staff.svg', 'maintain custody records'),
         ):
-            with self.subTest(copy=removed_copy):
-                self.assertNotContains(response, removed_copy)
-
-        for logo in (
-            'brand-mark.svg',
-            'module-admin.svg',
-            'module-court.svg',
-            'module-staff.svg',
-            'module-police.svg',
-        ):
-            with self.subTest(logo=logo):
+            with self.subTest(department=label):
+                self.assertContains(response, label)
                 self.assertContains(response, logo)
+                self.assertContains(response, feature)
+        self.assertContains(response, f'href="{reverse("departments")}">Explore Departments</a>')
+        self.assertNotContains(response, 'id="modules"')
+        for route_name in ('admin_login', 'court_login', 'police_login', 'staff_login'):
+            with self.subTest(route=route_name):
+                self.assertNotContains(response, reverse(route_name))
 
-    def test_homepage_removes_module_wording_and_keeps_department_links(self):
+    def test_landing_page_department_button_is_the_only_link(self):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, 'Module')
-        self.assertNotContains(response, 'Modules')
-        self.assertContains(response, 'class="hover-wave" aria-label="Choose Your Department"')
-        self.assertContains(response, '<span class="wave-word">Department</span>')
-        self.assertContains(response, f'href="{reverse("departments")}">User Login</a>')
-        for route_name in ('court_login', 'police_login', 'staff_login'):
-            with self.subTest(role_login=route_name):
-                self.assertContains(response, reverse(route_name))
-        self.assertContains(response, f'href="{reverse("admin_login")}">Admin Login</a>')
-        self.assertContains(
-            response,
-            f'href="{reverse("court_login")}">Login</a>'
-        )
-        self.assertContains(
-            response,
-            f'href="{reverse("staff_login")}">Login</a>'
-        )
-        self.assertContains(
-            response,
-            f'href="{reverse("police_login")}">Login</a>'
-        )
-        self.assertContains(response, 'Admin Login</a>')
-        self.assertNotContains(response, 'Register Court')
-        self.assertNotContains(response, 'Register Police')
+        self.assertEqual(response.content.count(b'href="/departments/">Explore Departments</a>'), 1)
+        self.assertEqual(response.content.count(b'<a '), 1)
 
     def test_shared_user_login_does_not_show_registration_links(self):
         response = self.client.get(reverse('login'))
@@ -345,17 +320,22 @@ class HomePagePresentationTests(TestCase):
                 self.assertNotContains(response, reverse(route_name))
         self.assertNotContains(response, 'New account?')
 
-    def test_departments_page_contains_only_the_three_shared_user_roles(self):
+    def test_departments_page_contains_all_four_department_login_links(self):
         response = self.client.get(reverse('departments'))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1 class="hover-wave">')
+        self.assertContains(response, '<span class="wave-word">Choose</span>')
+        self.assertContains(response, '<span class="wave-word">Your</span>')
+        self.assertContains(response, '<span class="wave-word">Department</span>')
         for role, route in (
+            ('Admin', 'admin_login'),
             ('Court', 'court_login'),
             ('Police', 'police_login'),
             ('Staff', 'staff_login'),
         ):
             with self.subTest(role=role):
                 self.assertContains(response, reverse(route))
-        self.assertNotContains(response, 'Admin Login')
+        self.assertContains(response, 'Back to Home')
 
     def test_login_pages_have_individual_register_and_password_help_controls(self):
         for login_route, register_route, role_label in (
@@ -369,9 +349,11 @@ class HomePagePresentationTests(TestCase):
                 self.assertContains(response, '>Register</a>')
                 self.assertContains(response, reverse(register_route))
                 self.assertContains(response, reverse('forgot_password'))
+                self.assertContains(response, reverse('departments'))
+                self.assertContains(response, 'Back to Department')
                 self.assertLess(
                     response.content.index(b'register-button'),
-                    response.content.index(b'Back to Home'),
+                    response.content.index(b'Back to Department'),
                 )
                 self.assertNotContains(response, 'data-password-toggle')
                 self.assertNotContains(response, '>Show</button>')
@@ -383,6 +365,8 @@ class HomePagePresentationTests(TestCase):
         self.assertNotContains(admin_login, 'data-password-toggle')
         self.assertNotContains(admin_login, '>Show</button>')
         self.assertContains(admin_login, reverse('forgot_password'))
+        self.assertContains(admin_login, reverse('departments'))
+        self.assertContains(admin_login, 'Back to Department')
 
     def test_forgot_password_page_explains_admin_reset(self):
         response = self.client.get(reverse('forgot_password'))
